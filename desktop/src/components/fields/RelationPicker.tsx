@@ -63,39 +63,39 @@ export default function RelationPicker({
 
   return (
     <div className="relative" ref={box}>
-      <div className="flex gap-1">
+      <div className="flex gap-2">
         <button
           type="button"
           disabled={disabled}
           className={`input flex items-center justify-between text-left ${invalid ? 'input-error' : ''}`}
           onClick={() => setOpen((o) => !o)}
         >
-          <span className={shown ? '' : 'text-slate-400'}>{shown || t('form.selectRelation')}</span>
-          <ChevronDown size={14} />
+          <span className={`min-w-0 truncate ${shown ? '' : 'text-faint'}`}>{shown || t('form.selectRelation')}</span>
+          {!disabled && <ChevronDown size={16} className="shrink-0 text-faint" />}
         </button>
         {has && !disabled && (
           <button type="button" className="btn btn-icon" onClick={() => onChange(null)} aria-label={t('form.clear')}>
-            <X size={14} />
+            <X size={16} />
           </button>
         )}
       </div>
       {open && (
-        <div className="card absolute z-30 mt-1 w-full p-2 shadow-lg">
+        <div className="pop absolute z-30 mt-1.5 w-full p-2">
           <input autoFocus className="input mb-2" placeholder={t('form.searchRecords')} value={q} onChange={(e) => setQ(e.target.value)} />
           <ul className="max-h-56 overflow-y-auto">
-            {items.length === 0 && <li className="px-2 py-2 text-xs text-slate-500">{t('form.noRecords')}</li>}
+            {items.length === 0 && <li className="px-2.5 py-3 text-sm text-muted">{t('form.noRecords')}</li>}
             {items.map((r) => (
               <li key={r.uuid}>
                 <button
                   type="button"
-                  className="w-full rounded px-2 py-1.5 text-left hover:bg-slate-100 dark:hover:bg-slate-800"
+                  className="menu-item justify-between"
                   onClick={() => {
                     onChange(recordRef(r));
                     setOpen(false);
                   }}
                 >
-                  {recordLabel(schema, r.data, `#${r.remote_id ?? r.uuid.slice(0, 8)}`)}
-                  <span className="ml-2 text-xs text-slate-400">{r.remote_id ? `#${r.remote_id}` : t('status.new')}</span>
+                  <span className="min-w-0 truncate">{recordLabel(schema, r.data, `#${r.remote_id ?? r.uuid.slice(0, 8)}`)}</span>
+                  <span className="shrink-0 text-xs text-faint tabular-nums">{r.remote_id ? `#${r.remote_id}` : t('status.new')}</span>
                 </button>
               </li>
             ))}

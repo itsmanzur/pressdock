@@ -41,31 +41,44 @@ export default function SyncPreview({ plan, onAnswer }: { plan: SyncPlan; onAnsw
         </>
       }
     >
-      <p className="mb-3 text-sm">{t('sync.previewIntro', { creates: plan.creates, updates: plan.updates, deletes: plan.deletes })}</p>
+      <p className="mb-4 text-sm leading-relaxed">{t('sync.previewIntro', { creates: plan.creates, updates: plan.updates, deletes: plan.deletes })}</p>
       <div className="space-y-3">
         {plan.groups.map((g) => {
           const label = entities.find((e) => e.key === g.entity)?.label ?? g.entity;
           return (
-            <div key={g.entity} className="card p-3">
-              <div className="mb-1 flex items-center gap-2 font-medium">
-                {label}
-                <span className="badge bg-sky-100 text-sky-800">+{g.creates}</span>
-                <span className="badge bg-amber-100 text-amber-800">~{g.updates}</span>
-                <span className="badge bg-red-100 text-red-800">−{g.deletes}</span>
+            <div key={g.entity} className="rounded-lg border border-line p-4">
+              <div className="mb-2 flex flex-wrap items-center gap-1.5 text-sm font-semibold">
+                <span className="mr-auto">{label}</span>
+                {g.creates > 0 && (
+                  <span className="badge tone-blue">
+                    {g.creates} {t('sync.op.create')}
+                  </span>
+                )}
+                {g.updates > 0 && (
+                  <span className="badge tone-amber">
+                    {g.updates} {t('sync.op.update')}
+                  </span>
+                )}
+                {g.deletes > 0 && (
+                  <span className="badge tone-red">
+                    {g.deletes} {t('sync.op.delete')}
+                  </span>
+                )}
               </div>
-              <ul className="text-xs text-slate-600 dark:text-slate-400">
+              <ul className="space-y-1 text-[13px] text-muted">
                 {g.samples.map((s) => (
-                  <li key={s.uuid}>
-                    <span className={s.op === 'delete' ? 'text-red-600' : s.op === 'create' ? 'text-sky-600' : 'text-amber-600'}>{t(`sync.op.${s.op}`)}</span> {labels[s.uuid] ?? '…'}
+                  <li key={s.uuid} className="flex items-center gap-2.5">
+                    <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${s.op === 'delete' ? 'bg-red-500' : s.op === 'create' ? 'bg-sky-500' : 'bg-amber-500'}`} title={t(`sync.op.${s.op}`)} />
+                    <span className={`min-w-0 truncate ${s.op === 'delete' ? 'line-through' : ''}`}>{labels[s.uuid] ?? '…'}</span>
                   </li>
                 ))}
-                {g.creates + g.updates + g.deletes > g.samples.length && <li>… {t('sync.andMore', { count: g.creates + g.updates + g.deletes - g.samples.length })}</li>}
+                {g.creates + g.updates + g.deletes > g.samples.length && <li className="pl-4">{t('sync.andMore', { count: g.creates + g.updates + g.deletes - g.samples.length })}</li>}
               </ul>
             </div>
           );
         })}
       </div>
-      {plan.deletes > 0 && <p className="mt-3 text-xs text-slate-500">{t('sync.deleteNote')}</p>}
+      {plan.deletes > 0 && <p className="hint mt-4">{t('sync.deleteNote')}</p>}
     </Modal>
   );
 }

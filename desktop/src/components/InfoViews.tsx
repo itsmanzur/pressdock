@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ExternalLink } from 'lucide-react';
+import { Download, ExternalLink, Monitor, Moon, RefreshCw, ShieldCheck, Sun, Undo2, WifiOff } from 'lucide-react';
 import { useApp, type Theme } from '../state/app';
 import { platform } from '../platform';
 import { version } from '../../package.json';
 import { useSync } from '../state/sync';
+import { Page, Segmented } from './ui';
 
 export const SITE_URL = 'https://thereadscope.com/pressdock';
 export const APP_VERSION = version;
@@ -12,18 +13,59 @@ export const APP_VERSION = version;
 export function AboutView() {
   const { t } = useTranslation();
   return (
-    <div className="flex h-full items-center justify-center p-6">
-      <div className="card w-full max-w-md p-8 text-center">
-        <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" className="mx-auto mb-4 h-16 w-16" />
-        <h1 className="text-2xl font-bold">Pressdock</h1>
-        <p className="mt-1 text-slate-500">{t('about.by')}</p>
-        <p className="mt-1 text-xs text-slate-400">{t('about.version', { v: APP_VERSION })}</p>
-        <p className="mt-4 text-sm">{t('about.tagline')}</p>
-        <button className="btn btn-primary mt-5" onClick={() => void platform.openUrl(SITE_URL)}>
-          <ExternalLink size={14} /> thereadscope.com/pressdock
-        </button>
-        <p className="mt-6 text-xs text-slate-400">com.thereadscope.pressdock</p>
+    <div className="flex h-full overflow-y-auto p-4 sm:p-8">
+      <div className="card m-auto w-full max-w-lg">
+        <div className="flex items-center gap-5 p-6 sm:p-8">
+          <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" className="h-16 w-16 shrink-0" />
+          <div className="min-w-0">
+            <h1 className="text-2xl leading-8 font-semibold tracking-tight">Pressdock</h1>
+            <p className="mt-0.5 text-sm text-muted">{t('about.tagline')}</p>
+          </div>
+        </div>
+        <ul className="space-y-4 border-t border-line p-6 text-sm sm:px-8">
+          {(
+            [
+              [WifiOff, 'offline'],
+              [Undo2, 'undo'],
+              [ShieldCheck, 'private'],
+            ] as const
+          ).map(([Icon, k]) => (
+            <li key={k} className="flex gap-3.5">
+              <Icon size={18} className="mt-0.5 shrink-0 text-accent" />
+              <span className="leading-relaxed">{t(`about.${k}`)}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-b-xl border-t border-line bg-canvas px-6 py-4 sm:px-8">
+          <p className="text-[13px] text-muted">
+            {t('about.version', { v: APP_VERSION })} · {t('about.by')}
+          </p>
+          <button className="btn" onClick={() => void platform.openUrl(SITE_URL)}>
+            {t('about.website')} <ExternalLink size={15} />
+          </button>
+        </div>
       </div>
+    </div>
+  );
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section>
+      <h2 className="mb-2.5 text-sm font-semibold">{title}</h2>
+      <div className="card">{children}</div>
+    </section>
+  );
+}
+
+function Row({ title, text, children }: { title: string; text?: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line px-5 py-4 first:border-t-0">
+      <div className="min-w-0 flex-1 basis-56">
+        <p className="text-sm font-medium">{title}</p>
+        {text && <p className="hint mt-0.5">{text}</p>}
+      </div>
+      {children}
     </div>
   );
 }
@@ -58,47 +100,61 @@ export function SettingsView() {
   }
 
   return (
-    <div className="h-full overflow-y-auto p-6">
-      <div className="mx-auto max-w-xl space-y-6">
-        <h1 className="text-xl font-semibold">{t('nav.settings')}</h1>
-        <div>
-          <label className="label">{t('settings.language')}</label>
-          <select className="input max-w-xs" value={lang} onChange={(e) => setLang(e.target.value as 'en' | 'bn')}>
-            <option value="en">English</option>
-            <option value="bn">বাংলা</option>
-          </select>
-        </div>
-        <div>
-          <label className="label">{t('settings.theme')}</label>
-          <select className="input max-w-xs" value={theme} onChange={(e) => setTheme(e.target.value as Theme)}>
-            <option value="system">{t('settings.system')}</option>
-            <option value="light">{t('settings.light')}</option>
-            <option value="dark">{t('settings.dark')}</option>
-          </select>
-        </div>
-        <div>
-          <label className="label">{t('settings.autoSync')}</label>
-          <label className="mb-2 flex items-center gap-2">
-            <input type="checkbox" className="accent-brand-600" checked={settings.autoSync} onChange={(e) => setSettings({ ...settings, autoSync: e.target.checked })} />
-            {t('settings.autoSyncOn')}
-          </label>
-          <select className="input max-w-xs" value={settings.intervalMinutes} disabled={!settings.autoSync} onChange={(e) => setSettings({ ...settings, intervalMinutes: Number(e.target.value) })}>
-            {[1, 2, 5, 10, 15, 30, 60].map((m) => (
-              <option key={m} value={m}>
-                {t('settings.everyMinutes', { count: m })}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label className="label">{t('settings.updates')}</label>
-          <button className="btn" disabled={busy || !platform.isTauri} onClick={() => void checkUpdates()}>
-            {busy ? '…' : t('settings.checkUpdates')}
-          </button>
-          {!platform.isTauri && <p className="mt-1 text-xs text-slate-500">{t('settings.desktopOnly')}</p>}
-          {upd && <p className="mt-2 text-sm">{upd}</p>}
-        </div>
+    <Page title={t('nav.settings')} width="max-w-3xl">
+      <div className="space-y-7">
+        <Section title={t('settings.appearance')}>
+          <Row title={t('settings.language')}>
+            <Segmented
+              label={t('settings.language')}
+              value={lang}
+              onChange={setLang}
+              options={[
+                { value: 'en', label: 'English' },
+                { value: 'bn', label: 'বাংলা' },
+              ]}
+            />
+          </Row>
+          <Row title={t('settings.theme')}>
+            <Segmented<Theme>
+              label={t('settings.theme')}
+              value={theme}
+              onChange={setTheme}
+              options={[
+                { value: 'system', label: t('settings.system'), icon: Monitor },
+                { value: 'light', label: t('settings.light'), icon: Sun },
+                { value: 'dark', label: t('settings.dark'), icon: Moon },
+              ]}
+            />
+          </Row>
+        </Section>
+        <Section title={t('top.sync')}>
+          <Row title={t('settings.autoSyncOn')} text={t('settings.autoSyncText')}>
+            <input type="checkbox" className="switch" aria-label={t('settings.autoSyncOn')} checked={settings.autoSync} onChange={(e) => setSettings({ ...settings, autoSync: e.target.checked })} />
+          </Row>
+          <Row title={t('settings.interval')}>
+            <select
+              className="input w-40"
+              aria-label={t('settings.interval')}
+              value={settings.intervalMinutes}
+              disabled={!settings.autoSync}
+              onChange={(e) => setSettings({ ...settings, intervalMinutes: Number(e.target.value) })}
+            >
+              {[1, 2, 5, 10, 15, 30, 60].map((m) => (
+                <option key={m} value={m}>
+                  {t('settings.everyMinutes', { count: m })}
+                </option>
+              ))}
+            </select>
+          </Row>
+        </Section>
+        <Section title={t('settings.updates')}>
+          <Row title={t('about.version', { v: APP_VERSION })} text={upd ?? (platform.isTauri ? undefined : t('settings.desktopOnly'))}>
+            <button className="btn" disabled={busy || !platform.isTauri} onClick={() => void checkUpdates()}>
+              {busy ? <RefreshCw size={16} className="animate-spin" /> : <Download size={16} />} {t('settings.checkUpdates')}
+            </button>
+          </Row>
+        </Section>
       </div>
-    </div>
+    </Page>
   );
 }

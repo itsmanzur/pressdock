@@ -1,5 +1,6 @@
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { X } from 'lucide-react';
+import { CheckCircle2, Database, Info, X, XCircle } from 'lucide-react';
 import { useApp } from './state/app';
 import { Sidebar, TopBar } from './components/Shell';
 import SitesView from './components/SitesView';
@@ -8,11 +9,25 @@ import RecordForm from './components/RecordForm';
 import { ConflictsView, HistoryView } from './components/SyncViews';
 import ImportWizard from './components/ImportWizard';
 import { AboutView, SettingsView } from './components/InfoViews';
+import { EmptyState } from './components/ui';
+
+const TOAST = {
+  success: { icon: CheckCircle2, cls: 'text-emerald-600 dark:text-emerald-400' },
+  error: { icon: XCircle, cls: 'text-red-600 dark:text-red-400' },
+  info: { icon: Info, cls: 'text-accent' },
+};
 
 export default function App() {
   const { t } = useTranslation();
   const { ready, view, site, entities, toasts, dismissToast, navigate } = useApp();
-  if (!ready) return <div className="flex h-full items-center justify-center text-slate-500">Pressdock…</div>;
+  const [menu, setMenu] = useState(false);
+  const closeMenu = useCallback(() => setMenu(false), []);
+  if (!ready)
+    return (
+      <div className="flex h-full items-center justify-center">
+        <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="Pressdock" className="h-12 w-12 animate-pulse" />
+      </div>
+    );
 
   let main;
   switch (view.name) {
@@ -44,34 +59,34 @@ export default function App() {
 
   return (
     <div className="flex h-full">
-      <Sidebar />
+      <Sidebar open={menu} onClose={closeMenu} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar />
+        <TopBar onMenu={() => setMenu(true)} />
         <main className="min-h-0 flex-1">
           {site && entities.length === 0 && view.name === 'entity' ? (
-            <div className="p-8 text-center text-slate-500">
-              <p>{t('nav.noEntities')}</p>
-              <button className="btn mt-3" onClick={() => navigate({ name: 'sites' })}>
+            <EmptyState icon={Database} title={t('nav.noEntitiesTitle')} text={t('nav.noEntities')}>
+              <button className="btn btn-primary" onClick={() => navigate({ name: 'sites' })}>
                 {t('nav.manageSites')}
               </button>
-            </div>
+            </EmptyState>
           ) : (
             main
           )}
         </main>
       </div>
-      <div className="fixed bottom-4 right-4 z-[60] flex flex-col gap-2">
-        {toasts.map((x) => (
-          <div
-            key={x.id}
-            className={`card flex max-w-sm items-start gap-2 px-3 py-2 text-sm shadow-lg ${x.kind === 'error' ? 'border-red-400' : x.kind === 'success' ? 'border-emerald-400' : ''}`}
-          >
-            <span className="flex-1">{x.text}</span>
-            <button onClick={() => dismissToast(x.id)} aria-label="Close">
-              <X size={14} />
-            </button>
-          </div>
-        ))}
+      <div className="pointer-events-none fixed bottom-5 left-1/2 z-[60] flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 flex-col gap-2" role="log" aria-live="polite">
+        {toasts.map((x) => {
+          const { icon: Icon, cls } = TOAST[x.kind];
+          return (
+            <div key={x.id} className="pop pointer-events-auto flex animate-toast items-start gap-3 px-4 py-3 text-sm">
+              <Icon size={18} className={`mt-px shrink-0 ${cls}`} />
+              <span className="min-w-0 flex-1 leading-relaxed break-words">{x.text}</span>
+              <button className="-mr-1 rounded p-0.5 text-faint hover:text-ink" onClick={() => dismissToast(x.id)} aria-label={t('common.close')}>
+                <X size={16} />
+              </button>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

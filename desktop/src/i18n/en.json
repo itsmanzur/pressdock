@@ -6,7 +6,9 @@
     "edit": "Edit",
     "new": "New",
     "close": "Close",
-    "back": "Back"
+    "back": "Back",
+    "yes": "Yes",
+    "no": "No"
   },
   "nav": {
     "site": "Site",
@@ -18,19 +20,22 @@
     "other": "Other",
     "noEntities": "No data types cached for this site. Open Sites and use “Test connection” or refresh the schema while online.",
     "conflicts": "Conflicts",
-    "history": "Sync history"
+    "history": "Sync history",
+    "menu": "Open menu",
+    "switchSite": "Switch site",
+    "noEntitiesTitle": "No data yet"
   },
   "top": {
-    "online": "Online",
     "offline": "Offline",
     "onlineHint": "Network available",
     "offlineHint": "No network. Everything keeps working locally.",
-    "pending": "Pending changes: {{count}}",
     "conflicts": "Conflicts: {{count}}",
     "sync": "Sync",
-    "syncSoon": "The sync engine arrives in the next release",
     "syncing": "Syncing…",
-    "lastSync": "Last sync {{date}}"
+    "lastSync": "Last sync {{date}}",
+    "clean": "All changes sent",
+    "waiting_one": "{{count}} change waiting to sync",
+    "waiting_other": "{{count}} changes waiting to sync"
   },
   "status": {
     "synced": "Synced",
@@ -65,9 +70,8 @@
     "removed": "Site removed",
     "confirmRemove": "Remove “{{name}}” and delete its local data? Its Application Password is removed from the keychain.",
     "confirmRemovePending": "“{{name}}” has {{count}} pending change(s) that were never synced. Removing it deletes them permanently. Continue?",
-    "refreshSchema": "Refresh entities and forms",
+    "refreshSchema": "Refresh data types",
     "schemaUpdated": "Schema updated: {{count}} data types",
-    "lastConnected": "Last connected {{date}}",
     "installConnector": "Get “Pressdock Connector” on WordPress.org",
     "err": {
       "notInstalled": "This site does not have the Pressdock Connector plugin. Install and activate “Pressdock Connector” from WordPress.org (Plugins → Add New), then test again.",
@@ -82,7 +86,19 @@
     },
     "rememberPassword": "Remember the password on this device",
     "rememberNote": "The password is stored in this browser's storage. Use this only on your own computer. You can revoke it any time in WordPress (Users → Profile → Application Passwords).",
-    "mixedContent": "This web app runs on HTTPS, so browsers block requests to an http:// site. Use the site's https:// address, or the desktop app for local development sites."
+    "mixedContent": "This web app runs on HTTPS, so browsers block requests to an http:// site. Use the site's https:// address, or the desktop app for local development sites.",
+    "intro": "Sites you manage from this device.",
+    "noneTitle": "Connect your first site",
+    "addText": "The site needs the Pressdock Connector plugin.",
+    "passwordHelp": "An Application Password is separate from your login password. Create one in your WordPress profile.",
+    "openProfile": "Open WordPress profile",
+    "never": "Never",
+    "stat": {
+      "records": "Records",
+      "types": "Data types",
+      "pending": "Waiting to sync",
+      "connected": "Last connected"
+    }
   },
   "grid": {
     "search": "Search…",
@@ -90,11 +106,10 @@
     "filter": "Filter",
     "all": "All",
     "sort": "Sort",
-    "status": "Status",
+    "status": "Sync",
     "open": "Open record",
     "selectAll": "Select all",
     "selectRow": "Select row",
-    "empty": "No records. Create one with “New”.",
     "rowCount": "{{count}} of {{total}} rows",
     "showDeleted": "Show deleted",
     "selected": "{{count}} selected",
@@ -106,7 +121,15 @@
     "newValue": "New value",
     "apply": "Apply",
     "confirmDelete": "Delete {{count}} record(s)? They are marked deleted locally and removed from the site on the next sync.",
-    "deleted": "{{count}} record(s) deleted"
+    "deleted": "{{count}} record(s) deleted",
+    "records_one": "{{n}} record",
+    "records_other": "{{n}} records",
+    "readOnly": "Read-only",
+    "emptyTitle": "No records yet",
+    "emptyText": "Create the first one, or import a spreadsheet.",
+    "emptyReadOnly": "Records added on the site appear here after a sync.",
+    "noMatch": "No matching records",
+    "noMatchText": "Change the search text or the column filters."
   },
   "form": {
     "newTitle": "New — {{entity}}",
@@ -127,7 +150,11 @@
     "chooseFile": "Choose file…",
     "attachmentId": "Attachment ID",
     "uploadPending": "will upload on sync",
-    "fileTooLarge": "File is larger than {{max}}"
+    "fileTooLarge": "File is larger than {{max}}",
+    "confirmLeave": "Leave without saving? Your edits to this record will be lost.",
+    "details": "Details",
+    "fromSite": "Set by the site",
+    "readOnlyNotice": "You can view these records here, but not change them."
   },
   "editor": {
     "bold": "Bold",
@@ -168,14 +195,20 @@
     "installUpdate": "Download and install version {{v}} now? The app will restart.",
     "updateFailed": "Update check failed: {{detail}}",
     "desktopOnly": "Available in the desktop app.",
-    "autoSync": "Automatic sync",
     "autoSyncOn": "Sync automatically when online",
-    "everyMinutes": "Every {{count}} min"
+    "everyMinutes": "Every {{count}} min",
+    "appearance": "Appearance",
+    "autoSyncText": "Deletes and large batches still wait for your confirmation.",
+    "interval": "How often"
   },
   "about": {
     "by": "Pressdock by thereadscope",
     "version": "Version {{v}}",
-    "tagline": "Manage your WordPress plugin data offline-first, from your desktop."
+    "tagline": "Manage your WordPress plugin data offline-first, from your desktop.",
+    "website": "Website",
+    "offline": "Keep working without internet. Changes are saved on this device and sent when you sync.",
+    "undo": "An administrator can undo a sync, and nothing is overwritten silently when two people edit the same record.",
+    "private": "Your data goes only between this device and your own site."
   },
   "sync": {
     "cancelled": "Sync cancelled. Nothing was sent.",
@@ -197,13 +230,9 @@
     "title": "Conflicts",
     "none": "No conflicts.",
     "pick": "Pick a conflict on the left to compare local and server versions.",
-    "mine": "Mine",
-    "server": "Server",
-    "manual": "Edit",
-    "keep": "Keep",
-    "serverOwned": "set by the server",
-    "allMine": "Keep all mine",
-    "allServer": "Keep all server",
+    "serverOwned": "set by the site",
+    "allMine": "Keep all from this device",
+    "allServer": "Keep all from the site",
     "applyChoices": "Apply choices",
     "resolved": "Conflict resolved — the result will be sent on the next sync",
     "deletedOnServer": "deleted on server",
@@ -214,7 +243,15 @@
     "acceptDelete": "Accept the deletion",
     "deleteAnyway": "Delete it anyway",
     "keepServerRecord": "Keep the server version",
-    "unique": "“{{field}}” already belongs to another record"
+    "unique": "“{{field}}” already belongs to another record",
+    "noneText": "When a record is changed here and on the site at the same time, you choose which version to keep on this page.",
+    "intro": "Changed both here and on the site.",
+    "pickTitle": "Choose a record",
+    "mineLong": "On this device",
+    "serverLong": "On the site",
+    "manualLong": "Write another value",
+    "sameFields_one": "{{count}} field is the same",
+    "sameFields_other": "{{count}} fields are the same"
   },
   "history": {
     "title": "Sync history",
@@ -229,7 +266,10 @@
     "wasUndone": "undone",
     "confirmUndo": "Undo this batch on the site? Changes made on the site after this sync are overwritten. Administrators only.",
     "undone": "Undo restored {{count}} record(s)",
-    "adminOnly": "Only WordPress administrators can undo a batch."
+    "adminOnly": "Only WordPress administrators can undo a batch.",
+    "intro": "Every exchange with the site. An administrator can undo what was sent.",
+    "noneText": "Press Sync to send and receive changes.",
+    "undoShort": "Undo"
   },
   "export": {
     "button": "Export",

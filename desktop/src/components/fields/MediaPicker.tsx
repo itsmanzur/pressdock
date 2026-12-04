@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Paperclip, X } from 'lucide-react';
+import { Paperclip, Upload, X } from 'lucide-react';
 import { useApp } from '../../state/app';
 import { fileToBase64, formatBytes } from '../../lib/html';
 
@@ -60,9 +60,9 @@ export default function MediaPicker({
       {pendingId ? (
         <div className={`input flex items-center justify-between ${invalid ? 'input-error' : ''}`}>
           <span className="truncate">
-            <Paperclip size={12} className="mr-1 inline" />
+            <Paperclip size={14} className="mr-1.5 inline text-muted" />
             {meta ? `${meta.name} (${formatBytes(meta.size)})` : pendingId}
-            <span className="ml-2 text-xs text-amber-600">{t('form.uploadPending')}</span>
+            <span className="ml-2 text-xs text-amber-700 dark:text-amber-400">{t('form.uploadPending')}</span>
           </span>
         </div>
       ) : (
@@ -79,12 +79,12 @@ export default function MediaPicker({
       <input ref={input} type="file" hidden onChange={(e) => void pick(e.target.files?.[0])} />
       {!disabled && (
         <button type="button" className="btn" onClick={() => input.current?.click()}>
-          {t('form.chooseFile')}
+          <Upload size={16} /> {t('form.chooseFile')}
         </button>
       )}
       {v && !disabled && (
         <button type="button" className="btn btn-icon" onClick={() => onChange(null)} aria-label={t('form.clear')}>
-          <X size={14} />
+          <X size={16} />
         </button>
       )}
     </div>

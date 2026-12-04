@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ArrowRight, Download, FileUp, Save, Upload } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowRight, Check, CheckCircle2, Download, FileSpreadsheet, FileUp, Save, Upload } from 'lucide-react';
 import { useApp } from '../state/app';
 import { platform } from '../platform';
 import { fieldLabel, type Entity } from '../schema/types';
@@ -9,18 +9,18 @@ import type { ParsedSheet } from '../io/parse';
 import type { ImportConfig, ImportMode, PlanContext, PlannedRow, PlanSummary } from '../io/plan';
 import { parseInWorker, planInWorker } from '../io/run';
 import { exportEntity } from '../io/save';
-import { FieldWrap } from './ui';
+import { EmptyState, FieldWrap } from './ui';
 
 type Step = 'file' | 'map' | 'preview' | 'done';
 const STEPS: Step[] = ['file', 'map', 'preview', 'done'];
 
 function Progress({ value, label }: { value: number; label?: string }) {
   return (
-    <div className="space-y-1" role="progressbar" aria-valuenow={Math.round(value * 100)} aria-valuemin={0} aria-valuemax={100}>
-      <div className="h-2 overflow-hidden rounded bg-slate-200 dark:bg-slate-700">
-        <div className="h-full bg-brand-600 transition-all" style={{ width: `${Math.round(value * 100)}%` }} />
+    <div className="space-y-2" role="progressbar" aria-valuenow={Math.round(value * 100)} aria-valuemin={0} aria-valuemax={100}>
+      <div className="h-1.5 overflow-hidden rounded-full bg-sunken">
+        <div className="h-full rounded-full bg-brand-600 transition-all" style={{ width: `${Math.round(value * 100)}%` }} />
       </div>
-      {label && <p className="text-xs text-slate-500">{label}</p>}
+      {label && <p className="hint">{label}</p>}
     </div>
   );
 }
@@ -45,6 +45,7 @@ export default function ImportWizard({ entityKey }: { entityKey: string | null }
   const [skipInvalid, setSkipInvalid] = useState(true);
   const [templates, setTemplates] = useState<MappingTemplate[]>([]);
   const [result, setResult] = useState<{ created: number; updated: number; skipped: number } | null>(null);
+  const [over, setOver] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
 
   const tplKey = `imptpl:${site?.id}:${key}`;
@@ -52,7 +53,7 @@ export default function ImportWizard({ entityKey }: { entityKey: string | null }
     void platform.kv.get<MappingTemplate[]>(tplKey).then((v) => setTemplates(v ?? []));
   }, [tplKey]);
 
-  if (!repo || !entity) return <div className="p-6 text-slate-500">{t('import.noEntity')}</div>;
+  if (!repo || !entity) return <EmptyState icon={Upload} title={t('import.noEntity')} />;
 
   const targets = targetsFor(entity);
   const relFields = Object.entries(entity.schema).filter(([k, d]) => d.type === 'relation' && mapping.includes(k));
@@ -163,13 +164,23 @@ export default function ImportWizard({ entityKey }: { entityKey: string | null }
   const blocked = !!plan && plan.summary.invalid > 0 && !skipInvalid;
 
   return (
-    <div className="mx-auto flex h-full max-w-5xl flex-col gap-4 overflow-y-auto p-6">
-      <div className="flex items-center gap-3">
-        <h1 className="text-lg font-semibold">{t('import.title')}</h1>
-        <ol className="ml-4 flex gap-2 text-xs">
+    <div className="h-full overflow-y-auto">
+    <div className="mx-auto flex min-h-full max-w-5xl flex-col gap-5 px-4 pt-6 sm:px-8 sm:pt-8">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+        <div className="min-w-0">
+          <h1 className="text-2xl leading-8 font-semibold tracking-tight">{t('import.title')}</h1>
+          <p className="mt-0.5 text-sm text-muted">{entity.label}</p>
+        </div>
+        <ol className="flex items-center gap-2 text-sm">
           {STEPS.map((s, i) => (
-            <li key={s} className={`rounded-full px-2.5 py-1 ${i === idx ? 'bg-brand-600 text-white' : i < idx ? 'bg-brand-50 text-brand-700 dark:bg-brand-600/20' : 'bg-slate-100 text-slate-500 dark:bg-slate-800'}`}>
-              {i + 1}. {t(`import.step.${s}`)}
+            <li key={s} className="flex items-center gap-2" aria-current={i === idx ? 'step' : undefined}>
+              {i > 0 && <span className={`h-px w-4 sm:w-8 ${i <= idx ? 'bg-brand-500' : 'bg-edge'}`} />}
+              <span
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${i === idx ? 'bg-brand-600 text-white' : i < idx ? 'bg-accent-soft text-accent' : 'bg-sunken text-muted'}`}
+              >
+                {i < idx ? <Check size={14} strokeWidth={2.5} /> : i + 1}
+              </span>
+              <span className={`${i === idx ? 'font-medium' : 'hidden text-muted sm:inline'}`}>{t(`import.step.${s}`)}</span>
             </li>
           ))}
         </ol>
@@ -178,7 +189,7 @@ export default function ImportWizard({ entityKey }: { entityKey: string | null }
       {busy && <Progress value={busy.p} label={busy.label} />}
 
       {step === 'file' && (
-        <div className="card space-y-4 p-4">
+        <div className="card space-y-5 p-5 sm:p-6">
           <FieldWrap label={t('import.entity')}>
             <select
               className="input max-w-xs"
@@ -197,18 +208,30 @@ export default function ImportWizard({ entityKey }: { entityKey: string | null }
             </select>
           </FieldWrap>
           <div
-            className="flex cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 hover:border-brand-600 dark:border-slate-700"
+            role="button"
+            tabIndex={0}
+            className={`flex cursor-pointer flex-col items-center rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors ${over ? 'border-brand-500 bg-accent-soft' : 'border-edge hover:border-brand-500 hover:bg-canvas'}`}
             onClick={() => fileInput.current?.click()}
-            onDragOver={(e) => e.preventDefault()}
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter' && e.key !== ' ') return;
+              e.preventDefault();
+              fileInput.current?.click();
+            }}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setOver(true);
+            }}
+            onDragLeave={() => setOver(false)}
             onDrop={(e) => {
               e.preventDefault();
+              setOver(false);
               const f = e.dataTransfer.files[0];
               if (f) void chooseFile(f);
             }}
           >
-            <FileUp size={28} />
-            <span>{file ? file.name : t('import.drop')}</span>
-            <span className="text-xs">CSV · XLSX</span>
+            <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-accent-soft text-accent">{file ? <FileSpreadsheet size={24} /> : <FileUp size={24} />}</span>
+            <span className="text-sm font-medium break-all">{file ? file.name : t('import.drop')}</span>
+            <span className="hint mt-1">{parsed ? t('import.parsed', { rows: parsed.rows.length, cols: parsed.headers.length }) : 'CSV · XLSX'}</span>
             <input
               ref={fileInput}
               type="file"
@@ -222,44 +245,37 @@ export default function ImportWizard({ entityKey }: { entityKey: string | null }
             />
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-slate-500">{t('import.needTemplate')}</span>
+            <span className="mr-1 text-sm text-muted">{t('import.needTemplate')}</span>
             <button className="btn" onClick={() => void exportEntity({ entity, kind: 'template', format: 'xlsx', records: [] })}>
-              <Download size={14} /> {t('export.templateXlsx')}
+              <Download size={16} /> {t('export.templateXlsx')}
             </button>
             <button className="btn" onClick={() => void exportEntity({ entity, kind: 'template', format: 'csv', records: [] })}>
-              <Download size={14} /> {t('export.templateCsv')}
+              <Download size={16} /> {t('export.templateCsv')}
             </button>
           </div>
-          {parsed && (
-            <div className="rounded-md bg-slate-50 p-3 text-sm dark:bg-slate-800/50">
-              {t('import.parsed', { rows: parsed.rows.length, cols: parsed.headers.length })}
-              {parsed.sheetNames.length > 1 && (
-                <label className="ml-3 inline-flex items-center gap-2">
-                  {t('import.sheet')}
-                  <select className="input w-auto" value={parsed.sheet} onChange={(e) => void chooseSheet(e.target.value)}>
-                    {parsed.sheetNames.map((s) => (
-                      <option key={s}>{s}</option>
-                    ))}
-                  </select>
-                </label>
-              )}
-            </div>
+          {parsed && parsed.sheetNames.length > 1 && (
+            <FieldWrap label={t('import.sheet')}>
+              <select className="input max-w-xs" value={parsed.sheet} onChange={(e) => void chooseSheet(e.target.value)}>
+                {parsed.sheetNames.map((s) => (
+                  <option key={s}>{s}</option>
+                ))}
+              </select>
+            </FieldWrap>
           )}
         </div>
       )}
 
       {step === 'map' && parsed && (
         <div className="space-y-4">
-          <div className="card space-y-3 p-4">
-            <h2 className="font-medium">{t('import.mode')}</h2>
-            <div className="flex flex-wrap gap-4 text-sm">
+          <div className="card space-y-4 p-5">
+            <h2 className="text-sm font-semibold">{t('import.mode')}</h2>
+            <div className="grid gap-2.5 text-sm sm:grid-cols-3">
               {(['create', 'update', 'upsert'] as ImportMode[]).map((m) => (
-                <label key={m} className="flex items-start gap-2">
-                  <input type="radio" className="mt-1 accent-brand-600" checked={mode === m} onChange={() => setMode(m)} />
+                <label key={m} className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-3.5 ${mode === m ? 'border-brand-500 bg-accent-soft' : 'border-line hover:border-edge'}`}>
+                  <input type="radio" name="import-mode" className="check mt-0.5" checked={mode === m} onChange={() => setMode(m)} />
                   <span>
-                    <b>{t(`import.modes.${m}`)}</b>
-                    <br />
-                    <span className="text-xs text-slate-500">{t(`import.modes.${m}Hint`)}</span>
+                    <span className="block font-medium">{t(`import.modes.${m}`)}</span>
+                    <span className="hint block">{t(`import.modes.${m}Hint`)}</span>
                   </span>
                 </label>
               ))}
@@ -273,14 +289,14 @@ export default function ImportWizard({ entityKey }: { entityKey: string | null }
                     </option>
                   ))}
                 </select>
-                {noKeyColumn && <p className="mt-1 text-xs text-red-600">{t('import.matchUnmapped')}</p>}
+                {noKeyColumn && <p className="mt-1.5 text-xs text-red-700 dark:text-red-400">{t('import.matchUnmapped')}</p>}
               </FieldWrap>
             )}
           </div>
 
-          <div className="card p-4">
-            <div className="mb-3 flex flex-wrap items-center gap-2">
-              <h2 className="mr-auto font-medium">{t('import.mapping')}</h2>
+          <div className="card">
+            <div className="flex flex-wrap items-center gap-2 p-5">
+              <h2 className="mr-auto text-sm font-semibold">{t('import.mapping')}</h2>
               {templates.length > 0 && (
                 <select
                   className="input w-auto"
@@ -300,32 +316,33 @@ export default function ImportWizard({ entityKey }: { entityKey: string | null }
                 {t('import.autoMatch')}
               </button>
               <button className="btn" onClick={() => void saveTemplate()}>
-                <Save size={14} /> {t('import.saveTemplate')}
+                <Save size={16} /> {t('import.saveTemplate')}
               </button>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="tbl">
                 <thead>
-                  <tr className="text-left text-xs text-slate-500">
-                    <th className="p-2">{t('import.fileColumn')}</th>
-                    <th className="p-2">{t('import.sample')}</th>
-                    <th className="p-2">{t('import.mapTo')}</th>
+                  <tr>
+                    <th>{t('import.fileColumn')}</th>
+                    <th>{t('import.sample')}</th>
+                    <th>{t('import.mapTo')}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {parsed.headers.map((h, i) => (
-                    <tr key={i} className="border-t border-slate-100 dark:border-slate-800">
-                      <td className="p-2 font-medium">{h}</td>
-                      <td className="max-w-xs truncate p-2 text-slate-500">
+                    <tr key={i}>
+                      <td className="font-medium">{h}</td>
+                      <td className="max-w-xs truncate text-muted">
                         {parsed.rows
                           .slice(0, 3)
                           .map((r) => String(r[i] ?? ''))
                           .filter(Boolean)
                           .join(' · ')}
                       </td>
-                      <td className="p-2">
+                      <td className="min-w-52">
                         <select
-                          className="input"
+                          className={`input ${mapping[i] ? '' : 'text-muted'}`}
+                          aria-label={`${h}: ${t('import.mapTo')}`}
                           value={mapping[i] ?? ''}
                           onChange={(e) => {
                             const v = e.target.value;
@@ -346,16 +363,19 @@ export default function ImportWizard({ entityKey }: { entityKey: string | null }
               </table>
             </div>
             {mode !== 'update' && unmappedRequired.length > 0 && (
-              <p className="mt-3 rounded bg-amber-50 p-2 text-xs text-amber-800 dark:bg-amber-900/20 dark:text-amber-300">
+              <p className="note tone-amber m-5">
+                <AlertTriangle size={17} className="mt-0.5 shrink-0" />
                 {t('import.unmappedRequired', { fields: unmappedRequired.map(([k, d]) => fieldLabel(k, d)).join(', ') })}
               </p>
             )}
           </div>
 
           {relFields.length > 0 && (
-            <div className="card space-y-3 p-4">
-              <h2 className="font-medium">{t('import.relations')}</h2>
-              <p className="text-xs text-slate-500">{t('import.relationsHint')}</p>
+            <div className="card space-y-4 p-5">
+              <div>
+                <h2 className="text-sm font-semibold">{t('import.relations')}</h2>
+                <p className="hint">{t('import.relationsHint')}</p>
+              </div>
               {relFields.map(([k, d]) => {
                 const target = entities.find((e) => e.key === d.target);
                 return (
@@ -380,57 +400,59 @@ export default function ImportWizard({ entityKey }: { entityKey: string | null }
       )}
 
       {step === 'preview' && plan && (
-        <div className="space-y-3">
-          <div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-5">
+        <div className="space-y-4">
+          <div className="card grid grid-cols-2 gap-y-4 p-5 sm:grid-cols-5">
             {(['total', 'create', 'update', 'skip', 'invalid'] as const).map((k) => (
-              <div key={k} className={`card p-3 ${k === 'invalid' && plan.summary.invalid ? 'border-red-300 bg-red-50 dark:bg-red-900/10' : ''}`}>
-                <div className="text-xs text-slate-500">{t(`import.sum.${k}`)}</div>
-                <div className="text-xl font-semibold">{plan.summary[k].toLocaleString()}</div>
+              <div key={k}>
+                <div className="text-xs text-muted">{t(`import.sum.${k}`)}</div>
+                <div className={`text-2xl font-semibold tabular-nums ${k === 'invalid' && plan.summary.invalid ? 'text-red-700 dark:text-red-400' : plan.summary[k] ? '' : 'text-faint'}`}>{plan.summary[k].toLocaleString()}</div>
               </div>
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-4 text-sm">
-            <label className="flex items-center gap-1.5">
-              <input type="checkbox" className="accent-brand-600" checked={onlyBad} onChange={(e) => setOnlyBad(e.target.checked)} />
+            <label className="flex cursor-pointer items-center gap-2">
+              <input type="checkbox" className="check" checked={onlyBad} onChange={(e) => setOnlyBad(e.target.checked)} />
               {t('import.onlyIssues')}
             </label>
             {plan.summary.invalid > 0 && (
-              <label className="flex items-center gap-1.5">
-                <input type="checkbox" className="accent-brand-600" checked={skipInvalid} onChange={(e) => setSkipInvalid(e.target.checked)} />
+              <label className="flex cursor-pointer items-center gap-2">
+                <input type="checkbox" className="check" checked={skipInvalid} onChange={(e) => setSkipInvalid(e.target.checked)} />
                 {t('import.skipInvalid', { count: plan.summary.invalid })}
               </label>
             )}
-            <span className="text-xs text-slate-500">{t('import.previewLimit')}</span>
+            <span className="hint ml-auto">{t('import.previewLimit')}</span>
           </div>
           <div className="card max-h-[48vh] overflow-auto">
-            <table className="w-full text-xs">
-              <thead className="sticky top-0 bg-slate-50 text-left dark:bg-slate-800">
+            <table className="tbl text-[13px] [&_td]:py-2">
+              <thead className="sticky top-0 z-10">
                 <tr>
-                  <th className="p-2">#</th>
-                  <th className="p-2">{t('import.action')}</th>
+                  <th>#</th>
+                  <th>{t('import.action')}</th>
                   {shownCols.map((k) => (
-                    <th key={k} className="whitespace-nowrap p-2">
-                      {fieldLabel(k, entity.schema[k])}
-                    </th>
+                    <th key={k}>{fieldLabel(k, entity.schema[k])}</th>
                   ))}
-                  <th className="p-2">{t('import.issues')}</th>
+                  <th>{t('import.issues')}</th>
                 </tr>
               </thead>
               <tbody>
                 {visibleRows.map((r) => {
                   const bad = new Set(r.errors.map((e) => e.field));
                   return (
-                    <tr key={r.rowNo} className={`border-t border-slate-100 dark:border-slate-800 ${r.errors.length ? 'bg-red-50/60 dark:bg-red-900/10' : ''}`}>
-                      <td className="p-2 text-slate-500">{r.rowNo}</td>
-                      <td className="p-2">{r.errors.length ? <span className="text-red-600">{t('import.sum.invalid')}</span> : t(`import.act.${r.action}`)}</td>
+                    <tr key={r.rowNo}>
+                      <td className="text-muted tabular-nums">{r.rowNo}</td>
+                      <td>
+                        <span className={`badge ${r.errors.length ? 'tone-red' : r.action === 'create' ? 'tone-blue' : r.action === 'update' ? 'tone-amber' : 'tone-neutral'}`}>
+                          {r.errors.length ? t('import.sum.invalid') : t(`import.act.${r.action}`)}
+                        </span>
+                      </td>
                       {shownCols.map((k) => (
-                        <td key={k} className={`max-w-[14rem] truncate p-2 ${bad.has(k) ? 'bg-red-100 font-medium text-red-700 dark:bg-red-900/30 dark:text-red-300' : ''}`}>
+                        <td key={k} className={`max-w-56 truncate ${bad.has(k) ? 'tone-red font-medium' : ''}`}>
                           {r.data[k] === undefined ? '' : typeof r.data[k] === 'object' ? JSON.stringify(r.data[k]) : String(r.data[k])}
                         </td>
                       ))}
-                      <td className="p-2">
+                      <td className="min-w-48">
                         {r.errors.map((e, i) => (
-                          <div key={i} className="text-red-600 dark:text-red-400">
+                          <div key={i} className="text-red-700 dark:text-red-400">
                             {e.field ? `${e.field}: ` : ''}
                             {errText(e)}
                           </div>
@@ -448,16 +470,13 @@ export default function ImportWizard({ entityKey }: { entityKey: string | null }
               </tbody>
             </table>
           </div>
-          <p className="text-xs text-slate-500">{t('import.localOnly')}</p>
+          <p className="hint">{t('import.localOnly')}</p>
         </div>
       )}
 
       {step === 'done' && result && (
-        <div className="card space-y-3 p-6 text-center">
-          <Upload size={28} className="mx-auto text-brand-600" />
-          <p className="text-base font-medium">{t('import.done', { created: result.created, updated: result.updated, skipped: result.skipped })}</p>
-          <p className="text-sm text-slate-500">{t('import.localOnly')}</p>
-          <div className="flex justify-center gap-2">
+        <div className="card">
+          <EmptyState icon={CheckCircle2} title={t('import.done', { created: result.created, updated: result.updated, skipped: result.skipped })} text={t('import.localOnly')}>
             <button className="btn btn-primary" onClick={() => navigate({ name: 'entity', key: entity.key })}>
               {t('import.openGrid')}
             </button>
@@ -472,23 +491,23 @@ export default function ImportWizard({ entityKey }: { entityKey: string | null }
             >
               {t('import.another')}
             </button>
-          </div>
+          </EmptyState>
         </div>
       )}
 
       {step !== 'done' && (
-        <div className="mt-auto flex justify-between border-t border-slate-200 pt-3 dark:border-slate-800">
+        <div className="sticky bottom-0 z-20 -mx-4 mt-auto flex justify-between border-t border-line bg-canvas px-4 py-3.5 sm:-mx-8 sm:px-8">
           <button className="btn" disabled={!!busy} onClick={() => (idx === 0 ? navigate({ name: 'entity', key: entity.key }) : setStep(STEPS[idx - 1]))}>
-            <ArrowLeft size={14} /> {idx === 0 ? t('common.cancel') : t('import.back')}
+            <ArrowLeft size={16} /> {idx === 0 ? t('common.cancel') : t('import.back')}
           </button>
           {step === 'file' && (
             <button className="btn btn-primary" disabled={!parsed || !parsed.rows.length || !!busy} onClick={() => setStep('map')}>
-              {t('import.next')} <ArrowRight size={14} />
+              {t('import.next')} <ArrowRight size={16} />
             </button>
           )}
           {step === 'map' && (
             <button className="btn btn-primary" disabled={!canNext || !!busy} onClick={() => void buildPreview()}>
-              {t('import.preview')} <ArrowRight size={14} />
+              {t('import.preview')} <ArrowRight size={16} />
             </button>
           )}
           {step === 'preview' && (
@@ -498,6 +517,7 @@ export default function ImportWizard({ entityKey }: { entityKey: string | null }
           )}
         </div>
       )}
+    </div>
     </div>
   );
 }

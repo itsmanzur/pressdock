@@ -13,13 +13,13 @@ const root = ReactDOM.createRoot(document.getElementById('root')!);
 function OtherTab() {
   return (
     <div className="flex h-full items-center justify-center p-6 text-center">
-      <div className="card max-w-md p-6">
+      <div className="card max-w-md p-8">
         <h1 className="text-lg font-semibold">Pressdock is already open in another tab</h1>
-        <p className="mt-2 text-sm text-slate-500">
+        <p className="mt-2 text-sm leading-relaxed text-muted">
           Pressdock keeps your data in this browser and can only run in one tab at a time, so two tabs never overwrite each other's changes. Close
           the other tab, then reload this one.
         </p>
-        <p className="mt-2 text-sm text-slate-500" lang="bn">
+        <p className="mt-2 text-sm leading-relaxed text-muted" lang="bn">
           Pressdock অন্য একটি ট্যাবে খোলা আছে। ডেটা যেন হারিয়ে না যায়, তাই একসাথে একটাই ট্যাব চলে। অন্য ট্যাবটি বন্ধ করে এটি রিলোড করুন।
         </p>
         <button className="btn btn-primary mt-4" onClick={() => location.reload()}>

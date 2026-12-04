@@ -1,21 +1,110 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, ChevronDown, History, ChevronRight, CloudOff, Globe, Info, Moon, RefreshCw, Settings as Cog, Sun, Wifi } from 'lucide-react';
-import { useApp } from '../state/app';
+import {
+  AlertTriangle,
+  Check,
+  ChevronRight,
+  ChevronsUpDown,
+  CloudOff,
+  Globe,
+  History,
+  Info,
+  Languages,
+  Menu,
+  Moon,
+  RefreshCw,
+  Settings as Cog,
+  Sun,
+  type LucideIcon,
+} from 'lucide-react';
+import { useApp, type View } from '../state/app';
 import { useSync } from '../state/sync';
+import { entityIcon } from '../lib/entityIcon';
+import { timeAgo } from '../lib/time';
+import { Popover, SiteAvatar } from './ui';
 
-export function Brand() {
+const host = (url: string) => url.replace(/^https?:\/\//i, '');
+
+function SiteSwitcher() {
+  const { t } = useTranslation();
+  const { sites, site, navigate, selectSite } = useApp();
   return (
-    <div className="flex items-center gap-2 px-4 py-3">
-      <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" className="h-7 w-7" />
-      <span className="text-base font-bold tracking-tight">Pressdock</span>
-    </div>
+    <Popover
+      align="left"
+      className="w-full p-1.5"
+      trigger={({ open, toggle }) => (
+        <button
+          onClick={toggle}
+          aria-expanded={open}
+          aria-label={t('nav.switchSite')}
+          className="flex w-full items-center gap-3 rounded-xl border border-line bg-surface px-3 py-2.5 text-left shadow-card transition-colors hover:border-edge"
+        >
+          {site ? (
+            <SiteAvatar name={site.name} seed={site.id} />
+          ) : (
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sunken text-muted">
+              <Globe size={18} />
+            </span>
+          )}
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm leading-5 font-semibold">{site?.name ?? t('nav.noSite')}</span>
+            <span className="block truncate text-xs leading-4 text-muted">{site ? host(site.url) : t('nav.manageSites')}</span>
+          </span>
+          <ChevronsUpDown size={16} className="shrink-0 text-faint" />
+        </button>
+      )}
+    >
+      {(close) => (
+        <>
+          <div className="max-h-72 overflow-y-auto">
+            {sites.map((s) => (
+              <button
+                key={s.id}
+                className="menu-item"
+                onClick={() => {
+                  close();
+                  void selectSite(s.id);
+                }}
+              >
+                <SiteAvatar name={s.name} seed={s.id} size="h-7 w-7 text-xs" />
+                <span className="min-w-0 flex-1 truncate">{s.name}</span>
+                {s.id === site?.id && <Check size={16} className="shrink-0 text-accent" />}
+              </button>
+            ))}
+          </div>
+          <button
+            className={`menu-item text-muted ${sites.length ? 'mt-1 rounded-t-none border-t border-line' : ''}`}
+            onClick={() => {
+              close();
+              navigate({ name: 'sites' });
+            }}
+          >
+            <Globe size={16} className="mx-1.5" /> {t('nav.manageSites')}
+          </button>
+        </>
+      )}
+    </Popover>
   );
 }
 
-export function Sidebar() {
+function NavItem({ icon: Icon, label, active, onClick, footer, children }: { icon: LucideIcon; label: string; active: boolean; onClick: () => void; footer?: boolean; children?: React.ReactNode }) {
+  return (
+    <button
+      onClick={onClick}
+      title={label}
+      aria-current={active ? 'page' : undefined}
+      className={`relative flex h-9 w-full items-center gap-3 rounded-lg px-3 text-left text-sm transition-colors ${footer ? 'short:w-auto short:flex-1 short:justify-center short:px-0' : ''} ${active ? 'bg-accent-soft font-semibold text-accent' : 'text-ink hover:bg-sunken'}`}
+    >
+      <Icon size={17} strokeWidth={active ? 2.25 : 1.9} className={`shrink-0 ${active ? '' : 'text-faint'}`} />
+      <span className={`min-w-0 flex-1 truncate ${footer ? 'short:sr-only' : ''}`}>{label}</span>
+      {children}
+    </button>
+  );
+}
+
+export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useTranslation();
-  const { sites, site, entities, counts, view, navigate, selectSite, conflicts } = useApp();
+  const { site, entities, counts, view, navigate, conflicts } = useApp();
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
 
   const groups = useMemo(() => {
@@ -27,102 +116,117 @@ export function Sidebar() {
     return [...m.entries()];
   }, [entities, t]);
 
-  const navBtn = (active: boolean) =>
-    `flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-sm ${active ? 'bg-brand-100 font-medium text-brand-700 dark:bg-brand-600/25 dark:text-brand-100' : 'hover:bg-slate-200 dark:hover:bg-slate-800'}`;
+  // on narrow windows the sidebar is a drawer: leave it once a page was chosen
+  useEffect(onClose, [view, site?.id, onClose]);
+
+  const item = (name: 'conflicts' | 'history' | 'sites' | 'settings' | 'about', icon: LucideIcon, extra?: React.ReactNode) => (
+    <NavItem footer icon={icon} label={t(`nav.${name}`)} active={view.name === name} onClick={() => navigate({ name } as View)}>
+      {extra}
+    </NavItem>
+  );
 
   return (
-    <aside className="flex w-64 shrink-0 flex-col border-r border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-900">
-      <Brand />
-      <div className="px-3 pb-2">
-        <label className="label">{t('nav.site')}</label>
-        <select
-          className="input"
-          value={site?.id ?? ''}
-          onChange={(e) => (e.target.value === '__manage' ? navigate({ name: 'sites' }) : void selectSite(e.target.value))}
-        >
-          {!site && <option value="">{t('nav.noSite')}</option>}
-          {sites.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name}
-            </option>
+    <>
+      {open && <div className="fixed inset-0 z-40 animate-fade bg-slate-950/45 md:hidden" onClick={onClose} />}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex w-68 shrink-0 flex-col border-r border-line bg-canvas transition-transform duration-200 md:visible md:static md:z-auto md:translate-x-0 ${open ? 'translate-x-0 shadow-pop md:shadow-none' : 'invisible -translate-x-full'}`}
+      >
+        <div className="flex h-14 shrink-0 items-center gap-2.5 px-5">
+          <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" className="h-7 w-7" />
+          <span className="text-base font-bold tracking-tight">Pressdock</span>
+        </div>
+        <div className="px-3 pb-3">
+          <SiteSwitcher />
+        </div>
+        <nav className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">
+          {site && groups.length === 0 && <p className="hint px-3 py-2">{t('nav.noEntities')}</p>}
+          {groups.map(([g, list]) => (
+            <div key={g} className="mb-3">
+              <button
+                className="eyebrow flex h-8 w-full items-center gap-1 rounded-lg px-3 text-left hover:text-ink"
+                aria-expanded={!collapsed[g]}
+                onClick={() => setCollapsed((c) => ({ ...c, [g]: !c[g] }))}
+              >
+                <span className="min-w-0 truncate">{g}</span>
+                <ChevronRight size={14} className={`shrink-0 transition-transform ${collapsed[g] ? '' : 'rotate-90'}`} />
+              </button>
+              {!collapsed[g] && (
+                <div className="space-y-0.5">
+                  {list.map((e) => {
+                    const active = (view.name === 'entity' || view.name === 'form' || view.name === 'import') && view.key === e.key;
+                    return (
+                      <NavItem key={e.key} icon={entityIcon(e.key)} label={e.label} active={active} onClick={() => navigate({ name: 'entity', key: e.key })}>
+                        <span className={`text-xs tabular-nums ${active ? '' : 'text-faint'}`}>{(counts[e.key] ?? 0).toLocaleString()}</span>
+                      </NavItem>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           ))}
-          <option value="__manage">{t('nav.manageSites')}…</option>
-        </select>
-      </div>
-      <nav className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
-        {site && groups.length === 0 && <p className="px-2 py-3 text-xs text-slate-500">{t('nav.noEntities')}</p>}
-        {groups.map(([g, list]) => (
-          <div key={g} className="mb-2">
-            <button className="flex w-full items-center gap-1 px-2 py-1 text-xs font-semibold uppercase tracking-wide text-slate-500" onClick={() => setCollapsed((c) => ({ ...c, [g]: !c[g] }))}>
-              {collapsed[g] ? <ChevronRight size={12} /> : <ChevronDown size={12} />}
-              {g}
-            </button>
-            {!collapsed[g] &&
-              list.map((e) => {
-                const active = (view.name === 'entity' || view.name === 'form') && view.key === e.key;
-                return (
-                  <button key={e.key} className={navBtn(active)} onClick={() => navigate({ name: 'entity', key: e.key })}>
-                    <span className="flex-1 truncate">{e.label}</span>
-                    <span className="text-xs text-slate-500">{counts[e.key] ?? 0}</span>
-                  </button>
-                );
-              })}
-          </div>
-        ))}
-      </nav>
-      <div className="space-y-0.5 border-t border-slate-200 p-2 dark:border-slate-800">
-        <button className={navBtn(view.name === 'conflicts')} onClick={() => navigate({ name: 'conflicts' })}>
-          <AlertTriangle size={15} /> {t('nav.conflicts')}
-          {conflicts > 0 && <span className="badge ml-auto bg-red-100 text-red-800">{conflicts}</span>}
-        </button>
-        <button className={navBtn(view.name === 'history')} onClick={() => navigate({ name: 'history' })}>
-          <History size={15} /> {t('nav.history')}
-        </button>
-        <button className={navBtn(view.name === 'sites')} onClick={() => navigate({ name: 'sites' })}>
-          <Globe size={15} /> {t('nav.sites')}
-        </button>
-        <button className={navBtn(view.name === 'settings')} onClick={() => navigate({ name: 'settings' })}>
-          <Cog size={15} /> {t('nav.settings')}
-        </button>
-        <button className={navBtn(view.name === 'about')} onClick={() => navigate({ name: 'about' })}>
-          <Info size={15} /> {t('nav.about')}
-        </button>
-      </div>
-    </aside>
+        </nav>
+        <div className="space-y-0.5 border-t border-line p-3 short:flex short:space-y-0 short:py-2">
+          {item('conflicts', AlertTriangle, conflicts > 0 && <span className="badge tone-red tabular-nums short:absolute short:-top-1 short:right-0 short:px-1.5 short:py-0">{conflicts}</span>)}
+          {item('history', History)}
+          {item('sites', Globe)}
+          {item('settings', Cog)}
+          {item('about', Info)}
+        </div>
+      </aside>
+    </>
   );
 }
 
-export function TopBar() {
+/** One line that answers "is my work safe and sent?" */
+function SyncState() {
   const { t } = useTranslation();
-  const { pending, conflicts, theme, setTheme, lang, setLang, site } = useApp();
-  const { syncing, connected: online, syncNow, lastSyncAt } = useSync();
-  const dark = document.documentElement.classList.contains('dark');
+  const { pending, site, lang } = useApp();
+  const { syncing, connected, lastSyncAt } = useSync();
+  const [, tick] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => tick((n) => n + 1), 30_000);
+    return () => clearInterval(id);
+  }, []);
+  if (!site) return null;
+  const dot = syncing ? 'bg-brand-500' : !connected || pending > 0 ? 'bg-amber-500' : 'bg-emerald-500';
+  const work = pending > 0 ? t('top.waiting', { count: pending }) : t('top.clean');
   return (
-    <header className="flex h-12 shrink-0 items-center gap-3 border-b border-slate-200 bg-white px-4 dark:border-slate-800 dark:bg-slate-900">
-      <span className="text-sm font-semibold">{site?.name ?? 'Pressdock'}</span>
-      <span className="flex-1" />
-      <span
-        className={`badge ${online ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'}`}
-        title={online ? t('top.onlineHint') : t('top.offlineHint')}
-      >
-        {online ? <Wifi size={12} /> : <CloudOff size={12} />} {online ? t('top.online') : t('top.offline')}
+    <div className="flex min-w-0 items-center gap-2.5 text-sm" role="status">
+      {!connected && !syncing ? <CloudOff size={16} className="shrink-0 text-amber-600 dark:text-amber-400" /> : <span className={`h-2 w-2 shrink-0 rounded-full ${dot}`} />}
+      <span className="truncate" title={connected ? t('top.onlineHint') : t('top.offlineHint')}>
+        {!connected && !syncing && <b className="font-semibold">{t('top.offline')} · </b>}
+        <span data-testid="pending-badge">{syncing ? t('top.syncing') : work}</span>
+        {!syncing && lastSyncAt && <span className="hidden text-muted sm:inline"> · {t('top.lastSync', { date: timeAgo(lastSyncAt, lang) })}</span>}
       </span>
-      <span className={`badge ${pending > 0 ? 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300' : 'bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400'}`} data-testid="pending-badge">
-        {t('top.pending', { count: pending })}
-      </span>
+    </div>
+  );
+}
+
+export function TopBar({ onMenu }: { onMenu: () => void }) {
+  const { t } = useTranslation();
+  const { pending, conflicts, dark, setTheme, lang, setLang, site, navigate } = useApp();
+  const { syncing, connected, syncNow } = useSync();
+  return (
+    <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line bg-surface px-3 sm:px-5">
+      <button className="btn btn-ghost btn-icon md:hidden" onClick={onMenu} aria-label={t('nav.menu')}>
+        <Menu size={18} />
+      </button>
+      <SyncState />
       {conflicts > 0 && (
-        <span className="badge bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300">
-          <AlertTriangle size={12} /> {t('top.conflicts', { count: conflicts })}
-        </span>
+        <button className="badge tone-red ml-1 hover:underline" title={t('top.conflicts', { count: conflicts })} onClick={() => navigate({ name: 'conflicts' })}>
+          <AlertTriangle size={13} /> <span className="hidden sm:inline">{t('top.conflicts', { count: conflicts })}</span>
+          <span className="sm:hidden">{conflicts}</span>
+        </button>
       )}
-      <button className="btn" disabled={!site || !online || syncing} onClick={() => void syncNow()} title={lastSyncAt ? t('top.lastSync', { date: new Date(lastSyncAt).toLocaleTimeString() }) : t('top.sync')}>
-        <RefreshCw size={14} className={syncing ? 'animate-spin' : ''} /> {syncing ? t('top.syncing') : t('top.sync')}
+      <span className="flex-1" />
+      <button className="btn btn-ghost hidden px-2.5 sm:inline-flex" onClick={() => setLang(lang === 'en' ? 'bn' : 'en')} title={t('settings.language')}>
+        <Languages size={17} /> {lang === 'en' ? 'বাংলা' : 'English'}
       </button>
-      <button className="btn btn-ghost btn-icon" onClick={() => setLang(lang === 'en' ? 'bn' : 'en')} title={t('settings.language')}>
-        <span className="text-xs font-bold">{lang === 'en' ? 'বাং' : 'EN'}</span>
+      <button className="btn btn-ghost btn-icon" onClick={() => setTheme(dark ? 'light' : 'dark')} title={t('settings.theme')} aria-label={t('settings.theme')}>
+        {dark ? <Sun size={17} /> : <Moon size={17} />}
       </button>
-      <button className="btn btn-ghost btn-icon" onClick={() => setTheme(dark ? 'light' : 'dark')} title={t('settings.theme')} aria-label={t('settings.theme')} data-theme-now={theme}>
-        {dark ? <Sun size={16} /> : <Moon size={16} />}
+      <button className={`btn ml-1 ${pending > 0 ? 'btn-primary' : ''}`} disabled={!site || !connected || syncing} onClick={() => void syncNow()}>
+        <RefreshCw size={16} className={syncing ? 'animate-spin' : ''} /> {syncing ? t('top.syncing') : t('top.sync')}
       </button>
     </header>
   );

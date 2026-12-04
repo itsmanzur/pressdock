@@ -36,9 +36,13 @@ interface AppState {
   online: boolean;
   view: View;
   theme: Theme;
+  /** what is on screen now; `theme` may be "system" */
+  dark: boolean;
   lang: Lang;
   toasts: Toast[];
   navigate(v: View): void;
+  /** While set, leaving the current view (or site) first asks this function; false keeps the user there. */
+  guardLeave(fn: (() => Promise<boolean>) | null): void;
   selectSite(id: string): Promise<void>;
   reloadSites(): Promise<void>;
   reloadMeta(): Promise<void>;
@@ -56,9 +60,17 @@ export const useApp = (): AppState => {
   return v;
 };
 
-function applyTheme(theme: Theme) {
+/** Switch at once: without this every button and field would fade to the new colours on its own. */
+function applyTheme(theme: Theme): boolean {
   const dark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-  document.documentElement.classList.toggle('dark', dark);
+  const root = document.documentElement.classList;
+  if (root.contains('dark') !== dark) {
+    root.add('no-transition');
+    root.toggle('dark', dark);
+    void document.body.offsetHeight;
+    setTimeout(() => root.remove('no-transition'), 50);
+  }
+  return dark;
 }
 
 export function AppProvider({ children }: { children: ReactNode }) {
@@ -73,10 +85,29 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [online, setOnline] = useState(typeof navigator === 'undefined' ? true : navigator.onLine);
   const [view, setView] = useState<View>({ name: 'sites' });
   const [theme, setThemeState] = useState<Theme>('system');
+  const [dark, setDark] = useState(false);
   const [lang, setLangState] = useState<Lang>(detectLang());
   const [toasts, setToasts] = useState<Toast[]>([]);
   const toastId = useRef(0);
   const repoRef = useRef<SiteRepo | null>(null);
+
+  // a form with unsaved edits asks before it is left
+  const guard = useRef<(() => Promise<boolean>) | null>(null);
+  const guardLeave = useCallback((fn: (() => Promise<boolean>) | null) => {
+    guard.current = fn;
+  }, []);
+  const mayLeave = useCallback(async () => {
+    if (guard.current && !(await guard.current())) return false;
+    guard.current = null;
+    return true;
+  }, []);
+  const navigate = useCallback(
+    (v: View) => {
+      if (!guard.current) setView(v);
+      else void mayLeave().then((ok) => ok && setView(v));
+    },
+    [mayLeave],
+  );
 
   // online / offline indicator
   useEffect(() => {
@@ -92,10 +123,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   // theme
   useEffect(() => {
-    applyTheme(theme);
+    setDark(applyTheme(theme));
     if (theme !== 'system') return;
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const h = () => applyTheme('system');
+    const h = () => setDark(applyTheme('system'));
     mq.addEventListener('change', h);
     return () => mq.removeEventListener('change', h);
   }, [theme]);
@@ -131,6 +162,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const selectSite = useCallback(
     async (id: string) => {
+      if (!(await mayLeave())) return;
       const all = await listSites();
       const s = all.find((x) => x.id === id) ?? null;
       setSites(all);
@@ -149,7 +181,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const es = await r.listEntities();
       setView(es.length && !peekConnectLink() ? { name: 'entity', key: es[0].key } : { name: 'sites' });
     },
-    [reloadMeta],
+    [reloadMeta, mayLeave],
   );
 
   // keep badges live: any local write refreshes counts
@@ -215,9 +247,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
       online,
       view,
       theme,
+      dark,
       lang,
       toasts,
-      navigate: setView,
+      navigate,
+      guardLeave,
       selectSite,
       reloadSites,
       reloadMeta,
@@ -226,7 +260,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       toast,
       dismissToast,
     }),
-    [ready, sites, site, repo, entities, counts, pending, conflicts, online, view, theme, lang, toasts, selectSite, reloadSites, reloadMeta, setTheme, setLang, toast, dismissToast],
+    [ready, sites, site, repo, entities, counts, pending, conflicts, online, view, theme, dark, lang, toasts, navigate, guardLeave, selectSite, reloadSites, reloadMeta, setTheme, setLang, toast, dismissToast],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

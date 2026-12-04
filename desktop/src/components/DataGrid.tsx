@@ -12,7 +12,7 @@ import {
   type VisibilityState,
 } from '@tanstack/react-table';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronRight, Lock } from 'lucide-react';
+import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, Check, Lock, Minus, Paperclip, SearchX, SquarePen } from 'lucide-react';
 import {
   enumOptions,
   fieldLabel,
@@ -23,12 +23,17 @@ import {
 } from '../schema/types';
 import { coerceInput, validateValue } from '../schema/validate';
 import { htmlToText } from '../lib/html';
-import { STATUS_STYLE } from './ui';
+import { EmptyState, StatusBadge } from './ui';
 
-const ROW_H = 36;
+const ROW_H = 44;
 const W_SELECT = 44;
-const W_STATUS = 92;
-const W_OPEN = 40;
+const W_OPEN = 36;
+const W_STATUS = 124;
+const W_LEAD = W_SELECT + W_OPEN + W_STATUS;
+
+const isNumber = (def: FieldDef) => def.type === 'int' || def.type === 'float';
+const isOn = (v: unknown) => v === true || v === 1 || v === '1';
+const enumLabel = (def: FieldDef, v: unknown) => enumOptions(def).find((o) => o.value === String(v))?.label ?? String(v);
 
 export function cellText(def: FieldDef, v: unknown): string {
   if (v === null || v === undefined || v === '') return '';
@@ -58,6 +63,16 @@ const sortValue = (def: FieldDef, v: unknown): number | string => {
   return cellText(def, v).toLowerCase();
 };
 
+/** What a cell shows; `cellText` stays the plain text used for search, sorting and tooltips. */
+function CellValue({ def, value }: { def: FieldDef; value: unknown }) {
+  const text = cellText(def, value);
+  if (!text) return null;
+  if (def.type === 'bool') return isOn(value) ? <Check size={16} className="text-emerald-600 dark:text-emerald-400" /> : <Minus size={16} className="text-faint" />;
+  if (def.type === 'enum') return <span className="badge tone-neutral min-w-0 shrink truncate">{enumLabel(def, value)}</span>;
+  if (text === '📎') return <Paperclip size={15} className="text-muted" />;
+  return <span className="truncate">{text}</span>;
+}
+
 interface Props {
   entity: Entity;
   rows: LocalRecord[];
@@ -68,6 +83,8 @@ interface Props {
   visibility: VisibilityState;
   onVisibility: (v: VisibilityState) => void;
   globalFilter: string;
+  /** show the filter field under every column; hiding it clears the filters */
+  showFilters: boolean;
   onCount?: (n: number) => void;
   /** uuid -> last push error */
   errors?: Record<string, string>;
@@ -85,7 +102,7 @@ interface EditingCell {
   key: string;
 }
 
-function DataGridInner({ entity, rows, selected, onSelect, onOpen, onInlineEdit, visibility, onVisibility, globalFilter, onCount, errors, viewRef }: Props) {
+function DataGridInner({ entity, rows, selected, onSelect, onOpen, onInlineEdit, visibility, onVisibility, globalFilter, showFilters, onCount, errors, viewRef }: Props) {
   const { t } = useTranslation();
   const [sorting, setSorting] = useState<SortingState>([]);
   const [colFilters, setColFilters] = useState<ColumnFiltersState>([]);
@@ -96,13 +113,17 @@ function DataGridInner({ entity, rows, selected, onSelect, onOpen, onInlineEdit,
 
   const canUpdate = entity.actions.update;
 
+  useEffect(() => {
+    if (!showFilters) setColFilters((f) => (f.length ? [] : f));
+  }, [showFilters]);
+
   const columns = useMemo<ColumnDef<LocalRecord>[]>(
     () =>
-      Object.entries(entity.schema).map(([key, def]) => ({
+      Object.entries(entity.schema).map(([key, def], i) => ({
         id: key,
         header: fieldLabel(key, def),
         accessorFn: (r: LocalRecord) => r.data[key],
-        size: def.type === 'html' || def.type === 'text' ? 260 : def.type === 'bool' ? 90 : def.type === 'int' ? 110 : 180,
+        size: def.type === 'html' || def.type === 'text' || (i === 0 && def.type === 'string') ? 260 : def.type === 'bool' ? 110 : def.type === 'int' ? 120 : def.type === 'date' || def.type === 'enum' ? 150 : 180,
         sortingFn: (a, b, id) => {
           const x = sortValue(def, a.getValue(id));
           const y = sortValue(def, b.getValue(id));
@@ -133,7 +154,10 @@ function DataGridInner({ entity, rows, selected, onSelect, onOpen, onInlineEdit,
       const needle = q.toLowerCase();
       if (!needle) return true;
       for (const [key, def] of Object.entries(entity.schema)) {
-        if (cellText(def, row.original.data[key]).toLowerCase().includes(needle)) return true;
+        const v = row.original.data[key];
+        const text = cellText(def, v);
+        if (text.toLowerCase().includes(needle)) return true;
+        if (def.type === 'enum' && text && enumLabel(def, v).toLowerCase().includes(needle)) return true;
       }
       return String(row.original.remote_id ?? '').includes(needle);
     },
@@ -141,7 +165,7 @@ function DataGridInner({ entity, rows, selected, onSelect, onOpen, onInlineEdit,
 
   const modelRows = table.getRowModel().rows;
   const visibleCols = table.getVisibleLeafColumns();
-  const totalWidth = W_SELECT + W_STATUS + W_OPEN + visibleCols.reduce((s, c) => s + c.getSize(), 0);
+  const totalWidth = W_LEAD + visibleCols.reduce((s, c) => s + c.getSize(), 0);
 
   if (viewRef) viewRef.current = { uuids: () => modelRows.map((r) => r.id), columns: () => visibleCols.map((c) => c.id) };
 
@@ -186,53 +210,66 @@ function DataGridInner({ entity, rows, selected, onSelect, onOpen, onInlineEdit,
     await onInlineEdit(r.uuid, key, value);
   }
 
-  const gridTemplate = `${W_SELECT}px ${W_OPEN}px ${W_STATUS}px ${visibleCols.map((c) => c.getSize() + 'px').join(' ')}`;
+  // columns share the spare width of a wide window
+  const gridTemplate = `${W_LEAD}px ${visibleCols.map((c) => `minmax(${c.getSize()}px, ${c.getSize()}fr)`).join(' ')}`;
+  // the checkbox, open button and status stay in view while scrolling sideways
+  const lead = 'z-10 flex items-center bg-inherit sm:sticky sm:left-0';
 
   return (
-    <div ref={scroller} className="relative h-full overflow-auto bg-white dark:bg-slate-900" data-testid="grid-scroller">
+    <div ref={scroller} className="@container relative h-full overflow-auto bg-surface" data-testid="grid-scroller">
       <div style={{ width: totalWidth, minWidth: '100%' }}>
         {/* header */}
-        <div className="sticky top-0 z-20 border-b border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-800" style={{ display: 'grid', gridTemplateColumns: gridTemplate }}>
-          <div className="flex h-9 items-center justify-center">
-            <input
-              type="checkbox"
-              className="h-4 w-4 accent-brand-600"
-              checked={allSelected}
-              onChange={() => onSelect(allSelected ? new Set() : new Set(modelRows.map((r) => r.original.uuid)))}
-              aria-label={t('grid.selectAll')}
-            />
+        <div className="sticky top-0 z-20 border-b border-line bg-sunken" style={{ display: 'grid', gridTemplateColumns: gridTemplate }}>
+          <div className={`h-10 ${lead}`}>
+            <span className="flex justify-center" style={{ width: W_SELECT }}>
+              <input
+                type="checkbox"
+                className="check"
+                checked={allSelected}
+                ref={(el) => {
+                  if (el) el.indeterminate = !allSelected && selected.size > 0;
+                }}
+                onChange={() => onSelect(allSelected ? new Set() : new Set(modelRows.map((r) => r.original.uuid)))}
+                aria-label={t('grid.selectAll')}
+              />
+            </span>
+            <span style={{ width: W_OPEN }} />
+            <span className="px-2 text-xs font-semibold text-muted">{t('grid.status')}</span>
           </div>
-          <div />
-          <div className="flex h-9 items-center px-2 text-xs font-semibold text-slate-600 dark:text-slate-300">{t('grid.status')}</div>
           {table.getHeaderGroups()[0].headers.filter((h) => h.column.getIsVisible()).map((h) => {
             const sorted = h.column.getIsSorted();
             const def = h.column.columnDef.meta as { def: FieldDef };
             return (
               <button
                 key={h.id}
-                className="flex h-9 items-center gap-1 px-2 text-left text-xs font-semibold text-slate-600 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-700"
+                className={`group flex h-10 min-w-0 items-center gap-1.5 px-3 text-left text-xs font-semibold text-muted hover:text-ink ${isNumber(def.def) ? 'flex-row-reverse text-right' : ''} ${sorted ? 'text-ink' : ''}`}
                 onClick={h.column.getToggleSortingHandler()}
                 title={t('grid.sort')}
               >
                 <span className="truncate">{flexRender(h.column.columnDef.header, h.getContext())}</span>
-                {def.def.readonly && <Lock size={10} className="shrink-0 opacity-50" />}
-                {sorted === 'asc' ? <ArrowUp size={12} /> : sorted === 'desc' ? <ArrowDown size={12} /> : <ArrowUpDown size={12} className="opacity-30" />}
+                {def.def.readonly && <Lock size={11} className="shrink-0 text-faint" aria-label={t('form.readonly')} />}
+                {sorted === 'asc' ? (
+                  <ArrowUp size={13} className="shrink-0 text-accent" />
+                ) : sorted === 'desc' ? (
+                  <ArrowDown size={13} className="shrink-0 text-accent" />
+                ) : (
+                  <ArrowUpDown size={13} className="shrink-0 opacity-0 group-hover:opacity-60 group-focus-visible:opacity-60" />
+                )}
               </button>
             );
           })}
         </div>
         {/* per-column filters */}
-        <div className="sticky top-9 z-10 border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900" style={{ display: 'grid', gridTemplateColumns: gridTemplate }}>
-          <div />
-          <div />
-          <div />
+        {showFilters && (
+        <div className="sticky top-10 z-20 border-b border-line bg-surface" style={{ display: 'grid', gridTemplateColumns: gridTemplate }}>
+          <div className={lead} />
           {visibleCols.map((c) => {
             const def = (c.columnDef.meta as { def: FieldDef }).def;
             const val = (c.getFilterValue() as string) ?? '';
             return (
-              <div key={c.id} className="p-1">
+              <div key={c.id} className="p-1.5">
                 {def.type === 'enum' || def.type === 'bool' ? (
-                  <select className="input h-7 text-xs" value={val} onChange={(e) => c.setFilterValue(e.target.value || undefined)} aria-label={t('grid.filter')}>
+                  <select className="input input-sm" value={val} onChange={(e) => c.setFilterValue(e.target.value || undefined)} aria-label={t('grid.filter')}>
                     <option value="">{t('grid.all')}</option>
                     {def.type === 'bool' ? (
                       <>
@@ -248,16 +285,21 @@ function DataGridInner({ entity, rows, selected, onSelect, onOpen, onInlineEdit,
                     )}
                   </select>
                 ) : (
-                  <input className="input h-7 text-xs" placeholder={t('grid.filter')} value={val} onChange={(e) => c.setFilterValue(e.target.value || undefined)} />
+                  <input className="input input-sm" placeholder={t('grid.filter')} value={val} onChange={(e) => c.setFilterValue(e.target.value || undefined)} />
                 )}
               </div>
             );
           })}
         </div>
+        )}
 
         {/* virtualized body */}
         <div style={{ height: virt.getTotalSize(), position: 'relative' }}>
-          {modelRows.length === 0 && <div className="absolute inset-x-0 top-8 text-center text-sm text-slate-500">{t('grid.empty')}</div>}
+          {modelRows.length === 0 && (
+            <div className="sticky left-0 w-[100cqw]">
+              <EmptyState icon={SearchX} title={t('grid.noMatch')} text={t('grid.noMatchText')} />
+            </div>
+          )}
           {virt.getVirtualItems().map((vi) => {
             const row = modelRows[vi.index];
             const r = row.original;
@@ -267,42 +309,46 @@ function DataGridInner({ entity, rows, selected, onSelect, onOpen, onInlineEdit,
               <div
                 key={row.id}
                 data-index={vi.index}
-                className={`absolute left-0 top-0 w-full border-b border-slate-100 text-sm dark:border-slate-800 ${isSel ? 'bg-brand-50 dark:bg-brand-600/20' : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'} ${deleted ? 'text-slate-400 line-through' : ''}`}
+                className={`group absolute top-0 left-0 w-full border-b border-line text-sm ${isSel ? 'bg-accent-soft' : 'bg-surface hover:bg-canvas'} ${deleted ? 'text-faint' : ''}`}
                 style={{ height: ROW_H, transform: `translateY(${vi.start}px)`, display: 'grid', gridTemplateColumns: gridTemplate }}
               >
-                <div className="flex items-center justify-center">
-                  <input
-                    type="checkbox"
-                    className="h-4 w-4 accent-brand-600"
-                    checked={isSel}
-                    onChange={() => undefined}
-                    onClick={(e) => toggleRow(vi.index, r.uuid, e.shiftKey)}
-                    aria-label={t('grid.selectRow')}
-                  />
+                <div className={lead}>
+                  <span className="flex justify-center" style={{ width: W_SELECT }}>
+                    <input
+                      type="checkbox"
+                      className="check"
+                      checked={isSel}
+                      onChange={() => undefined}
+                      onClick={(e) => toggleRow(vi.index, r.uuid, e.shiftKey)}
+                      aria-label={t('grid.selectRow')}
+                    />
+                  </span>
+                  <span style={{ width: W_OPEN }}>
+                    <button className="btn btn-ghost btn-icon btn-sm text-faint group-hover:text-accent" onClick={() => onOpen(r.uuid)} title={t('grid.open')} aria-label={t('grid.open')}>
+                      <SquarePen size={16} />
+                    </button>
+                  </span>
+                  <span className="flex items-center gap-1.5 px-2">
+                    <StatusBadge status={r.status} />
+                    {errors?.[r.uuid] && (
+                      <span className="cursor-help text-red-600 dark:text-red-400" title={errors[r.uuid]} data-testid="row-error">
+                        <AlertTriangle size={15} />
+                      </span>
+                    )}
+                  </span>
                 </div>
-                <button className="flex items-center justify-center text-slate-400 hover:text-brand-600" onClick={() => onOpen(r.uuid)} title={t('grid.open')} aria-label={t('grid.open')}>
-                  <ChevronRight size={16} />
-                </button>
-                <div className="flex items-center px-2">
-                  <span className={`badge no-underline ${STATUS_STYLE[r.status]}`}>{t(`status.${r.status}`)}</span>
-                  {errors?.[r.uuid] && (
-                    <span className="ml-1 cursor-help text-red-600 no-underline" title={errors[r.uuid]} data-testid="row-error">
-                      ⚠
-                    </span>
-                  )}
-                </div>
-                {visibleCols.map((c) => {
+                {visibleCols.map((c, ci) => {
                   const def = (c.columnDef.meta as { def: FieldDef }).def;
                   const v = r.data[c.id];
                   const editable = canUpdate && !deleted && !def.readonly && !(def.create_only && r.status !== 'new') && INLINE_TYPES.includes(def.type);
                   const isEditing = editing?.uuid === r.uuid && editing.key === c.id;
                   if (isEditing) {
                     return (
-                      <div key={c.id} className="relative flex items-center px-1">
+                      <div key={c.id} className="relative flex min-w-0 items-center px-1.5">
                         {def.type === 'enum' ? (
                           <select
                             autoFocus
-                            className="input h-7"
+                            className="input h-8 px-2"
                             defaultValue={v === null || v === undefined ? '' : String(v)}
                             onChange={(e) => void commit(r, c.id, def, e.target.value)}
                             onBlur={() => setEditing(null)}
@@ -318,7 +364,7 @@ function DataGridInner({ entity, rows, selected, onSelect, onOpen, onInlineEdit,
                         ) : (
                           <input
                             autoFocus
-                            className={`input h-7 ${editError ? 'input-error' : ''}`}
+                            className={`input h-8 px-2 ${editError ? 'input-error' : ''}`}
                             type={def.type === 'date' ? 'date' : def.type === 'int' || def.type === 'float' ? 'number' : 'text'}
                             step={def.type === 'float' ? 'any' : undefined}
                             defaultValue={v === null || v === undefined ? '' : String(v)}
@@ -339,22 +385,22 @@ function DataGridInner({ entity, rows, selected, onSelect, onOpen, onInlineEdit,
                             }}
                           />
                         )}
-                        {editError && <span className="absolute left-1 top-full z-30 rounded bg-red-600 px-2 py-0.5 text-xs text-white">{editError}</span>}
+                        {editError && <span className="absolute top-full left-1.5 z-30 rounded-md bg-red-600 px-2 py-1 text-xs whitespace-nowrap text-white shadow-pop">{editError}</span>}
                       </div>
                     );
                   }
                   if (def.type === 'bool' && editable) {
                     return (
-                      <div key={c.id} className="flex items-center px-2">
-                        <input type="checkbox" className="h-4 w-4 accent-brand-600" checked={v === true || v === 1 || v === '1'} onChange={(e) => void commit(r, c.id, def, e.target.checked)} />
+                      <div key={c.id} className="flex items-center px-3">
+                        <input type="checkbox" className="check" aria-label={fieldLabel(c.id, def)} checked={isOn(v)} onChange={(e) => void commit(r, c.id, def, e.target.checked)} />
                       </div>
                     );
                   }
                   return (
                     <div
                       key={c.id}
-                      className={`flex items-center truncate px-2 ${editable ? 'cursor-text' : ''} ${def.readonly ? 'text-slate-500' : ''}`}
-                      title={cellText(def, v)}
+                      className={`flex min-w-0 items-center px-3 ${editable ? 'cursor-text' : ''} ${isNumber(def) ? 'justify-end tabular-nums' : ''} ${ci === 0 ? 'font-medium' : ''} ${deleted ? 'line-through' : def.readonly && ci > 0 ? 'text-muted' : ''}`}
+                      title={def.type === 'bool' ? undefined : cellText(def, v)}
                       onDoubleClick={() => {
                         if (editable) {
                           setEditError(null);
@@ -362,7 +408,7 @@ function DataGridInner({ entity, rows, selected, onSelect, onOpen, onInlineEdit,
                         } else onOpen(r.uuid);
                       }}
                     >
-                      <span className="truncate">{cellText(def, v)}</span>
+                      <CellValue def={def} value={v} />
                     </div>
                   );
                 })}

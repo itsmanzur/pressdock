@@ -29,20 +29,20 @@ function ListInput({ value, onChange, disabled, def, invalid }: FieldInputProps)
   };
   return (
     <div>
-      <div className="mb-1 flex flex-wrap gap-1">
+      <div className={`flex flex-wrap gap-1.5 ${items.length ? 'mb-2' : ''}`}>
         {items.map((it, i) => (
-          <span key={i} className="badge bg-slate-200 dark:bg-slate-700">
-            {it}
+          <span key={i} className="badge tone-neutral max-w-full py-1 text-ink">
+            <span className="truncate">{it}</span>
             {!disabled && (
-              <button type="button" onClick={() => onChange(items.filter((_, j) => j !== i))} aria-label={t('form.remove')}>
-                <X size={12} />
+              <button type="button" className="rounded text-faint hover:text-ink" onClick={() => onChange(items.filter((_, j) => j !== i))} aria-label={`${t('form.remove')}: ${it}`}>
+                <X size={13} />
               </button>
             )}
           </span>
         ))}
       </div>
       {!disabled && (
-        <div className="flex gap-1">
+        <div className="flex gap-2">
           <input
             className={`input ${invalid ? 'input-error' : ''}`}
             value={draft}
@@ -57,7 +57,7 @@ function ListInput({ value, onChange, disabled, def, invalid }: FieldInputProps)
             }}
           />
           <button type="button" className="btn btn-icon" onClick={add} aria-label={t('form.addItem')}>
-            <Plus size={14} />
+            <Plus size={16} />
           </button>
         </div>
       )}
@@ -75,14 +75,15 @@ export default function FieldInput(props: FieldInputProps) {
   switch (def.type) {
     case 'bool':
       return (
-        <label className="inline-flex h-8 items-center gap-2">
+        <label className="inline-flex h-9 cursor-pointer items-center gap-2.5 text-sm text-muted">
           <input
             type="checkbox"
-            className="h-4 w-4 accent-brand-600"
+            className="switch"
             checked={value === true || value === 1 || value === '1'}
             disabled={disabled}
             onChange={(e) => onChange(e.target.checked)}
           />
+          {t(value === true || value === 1 || value === '1' ? 'common.yes' : 'common.no')}
         </label>
       );
     case 'int':
@@ -142,7 +143,7 @@ export default function FieldInput(props: FieldInputProps) {
     case 'object': {
       const obj = (value && typeof value === 'object' && !Array.isArray(value) ? value : {}) as RecordData;
       return (
-        <div className="space-y-3 rounded-md border border-slate-200 p-3 dark:border-slate-800">
+        <div className="space-y-4 rounded-lg border border-line bg-canvas p-4">
           {Object.entries(def.properties ?? {}).map(([k, sub]) => {
             const path = `${props.path ?? ''}.${k}`.replace(/^\./, '');
             const err = props.errors?.[path];
@@ -150,7 +151,7 @@ export default function FieldInput(props: FieldInputProps) {
               <div key={k}>
                 <label className="label">
                   {sub.label || k}
-                  {sub.required && <span className="ml-0.5 text-red-500">*</span>}
+                  {sub.required && <span className="ml-0.5 text-red-600 dark:text-red-400">*</span>}
                 </label>
                 <FieldInput
                   def={sub}
@@ -161,7 +162,7 @@ export default function FieldInput(props: FieldInputProps) {
                   path={path}
                   onChange={(v) => onChange({ ...obj, [k]: v })}
                 />
-                {err && <p className="mt-1 text-xs text-red-600">{err}</p>}
+                {err && <p className="mt-1.5 text-xs text-red-700 dark:text-red-400">{err}</p>}
               </div>
             );
           })}

@@ -5,7 +5,7 @@ import { fieldLabel, type Entity, type LocalRecord } from '../schema/types';
 import { recordLabel } from '../lib/recordLabel';
 import { bulkFields, planBulk, replaceableFields, type BulkAction } from '../io/bulk';
 import FieldInput from './fields/FieldInput';
-import { FieldWrap, Modal } from './ui';
+import { FieldWrap, Modal, Segmented } from './ui';
 
 type Tab = 'set' | 'replace' | 'clear';
 
@@ -90,19 +90,13 @@ export default function BulkDialogs({ entity, records, onClose, onDone }: { enti
         </>
       }
     >
-      <div className="space-y-3">
-        <div className="flex gap-1 border-b border-slate-200 dark:border-slate-800">
-          {(['set', 'replace', 'clear'] as Tab[]).map((k) => (
-            <button
-              key={k}
-              disabled={k === 'replace' && textFields.length === 0}
-              className={`px-3 py-1.5 text-sm ${tab === k ? 'border-b-2 border-brand-600 font-medium text-brand-700 dark:text-brand-100' : 'text-slate-500'} disabled:opacity-40`}
-              onClick={() => setTab(k)}
-            >
-              {t(`bulk.tab.${k}`)}
-            </button>
-          ))}
-        </div>
+      <div className="space-y-4">
+        <Segmented<Tab>
+          label={t('grid.bulkEdit')}
+          value={tab}
+          onChange={setTab}
+          options={(['set', 'replace', 'clear'] as Tab[]).filter((k) => k !== 'replace' || textFields.length > 0).map((k) => ({ value: k, label: t(`bulk.tab.${k}`) }))}
+        />
 
         {tab === 'set' && (
           <>
@@ -125,13 +119,13 @@ export default function BulkDialogs({ entity, records, onClose, onDone }: { enti
                 <input className="input" value={replace} onChange={(e) => setReplace(e.target.value)} />
               </FieldWrap>
             </div>
-            <div className="flex gap-4 text-sm">
-              <label className="flex items-center gap-1.5">
-                <input type="checkbox" className="accent-brand-600" checked={matchCase} onChange={(e) => setMatchCase(e.target.checked)} />
+            <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+              <label className="flex cursor-pointer items-center gap-2">
+                <input type="checkbox" className="check" checked={matchCase} onChange={(e) => setMatchCase(e.target.checked)} />
                 {t('bulk.matchCase')}
               </label>
-              <label className="flex items-center gap-1.5">
-                <input type="checkbox" className="accent-brand-600" checked={whole} onChange={(e) => setWhole(e.target.checked)} />
+              <label className="flex cursor-pointer items-center gap-2">
+                <input type="checkbox" className="check" checked={whole} onChange={(e) => setWhole(e.target.checked)} />
                 {t('bulk.wholeValue')}
               </label>
             </div>
@@ -140,26 +134,26 @@ export default function BulkDialogs({ entity, records, onClose, onDone }: { enti
         {tab === 'clear' && fieldPicker(fields)}
 
         {plan && (
-          <div className="rounded-md border border-slate-200 dark:border-slate-700">
-            <div className="flex flex-wrap gap-x-4 border-b border-slate-200 bg-slate-50 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-800/50">
+          <div className="overflow-hidden rounded-lg border border-line">
+            <div className="flex flex-wrap gap-x-4 bg-sunken px-3.5 py-2.5 text-[13px]">
               <b>{t('bulk.willChange', { count: plan.changes.length })}</b>
-              <span className="text-slate-500">{t('bulk.unchanged', { count: plan.unchanged })}</span>
-              {plan.invalid.length > 0 && <span className="text-red-600">{t('bulk.invalid', { count: plan.invalid.length })}</span>}
+              <span className="text-muted">{t('bulk.unchanged', { count: plan.unchanged })}</span>
+              {plan.invalid.length > 0 && <span className="text-red-700 dark:text-red-400">{t('bulk.invalid', { count: plan.invalid.length })}</span>}
             </div>
             <div className="max-h-56 overflow-auto">
-              <table className="w-full text-xs">
+              <table className="w-full text-[13px] [&_td]:px-3.5">
                 <tbody>
                   {plan.changes.slice(0, 50).map((c) => (
-                    <tr key={c.uuid} className="border-t border-slate-100 dark:border-slate-800">
+                    <tr key={c.uuid} className="border-t border-line">
                       <td className="max-w-[10rem] truncate p-2 font-medium">{c.label}</td>
-                      <td className="max-w-[12rem] truncate p-2 text-red-700 line-through dark:text-red-300">{show(c.before)}</td>
+                      <td className="max-w-[12rem] truncate p-2 text-muted line-through">{show(c.before)}</td>
                       <td className="max-w-[12rem] truncate p-2 text-emerald-700 dark:text-emerald-300">{show(c.after)}</td>
                     </tr>
                   ))}
                   {plan.invalid.slice(0, 20).map((c) => (
-                    <tr key={c.uuid} className="border-t border-slate-100 bg-red-50 dark:border-slate-800 dark:bg-red-900/10">
+                    <tr key={c.uuid} className="tone-red border-t border-line">
                       <td className="p-2 font-medium">{c.label}</td>
-                      <td colSpan={2} className="p-2 text-red-600">
+                      <td colSpan={2} className="p-2">
                         {t(c.key, { ...(c.params ?? {}) })}
                       </td>
                     </tr>
@@ -167,10 +161,10 @@ export default function BulkDialogs({ entity, records, onClose, onDone }: { enti
                 </tbody>
               </table>
             </div>
-            {plan.changes.length > 50 && <p className="p-2 text-xs text-slate-500">{t('bulk.more', { count: plan.changes.length - 50 })}</p>}
+            {plan.changes.length > 50 && <p className="hint border-t border-line px-3.5 py-2">{t('bulk.more', { count: plan.changes.length - 50 })}</p>}
           </div>
         )}
-        <p className="text-xs text-slate-500">{t('bulk.localOnly')}</p>
+        <p className="hint">{t('bulk.localOnly')}</p>
       </div>
     </Modal>
   );
@@ -212,16 +206,16 @@ export function BulkDeleteDialog({ entity, records, onClose, onDone }: { entity:
         </>
       }
     >
-      <div className="space-y-2 text-sm">
+      <div className="space-y-3 text-sm leading-relaxed">
         <p>{t('grid.confirmDelete', { count: records.length })}</p>
-        {synced > 0 && <p className="text-amber-700 dark:text-amber-400">{t('bulk.deleteSynced', { count: synced })}</p>}
-        <ul className="max-h-40 overflow-auto rounded border border-slate-200 p-2 text-xs dark:border-slate-700">
+        {synced > 0 && <p className="note tone-amber">{t('bulk.deleteSynced', { count: synced })}</p>}
+        <ul className="max-h-44 space-y-1 overflow-auto rounded-lg bg-sunken px-3.5 py-2.5 text-[13px]">
           {records.slice(0, 15).map((r) => (
             <li key={r.uuid} className="truncate">
               {label(r)}
             </li>
           ))}
-          {records.length > 15 && <li className="text-slate-500">{t('bulk.more', { count: records.length - 15 })}</li>}
+          {records.length > 15 && <li className="text-muted">{t('bulk.more', { count: records.length - 15 })}</li>}
         </ul>
       </div>
     </Modal>

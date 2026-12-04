@@ -31,24 +31,24 @@ export default function RichEditor({
     if (ref.current) onChange(ref.current.innerHTML);
   };
 
-  const btn = 'btn btn-ghost btn-icon h-7 w-7';
+  const btn = 'btn btn-ghost btn-icon btn-sm';
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-0.5 rounded-t-md border border-b-0 border-slate-300 bg-slate-50 px-1 py-1 dark:border-slate-700 dark:bg-slate-800">
+      <div className="flex flex-wrap items-center gap-0.5 rounded-t-lg border border-b-0 border-edge bg-canvas p-1">
         <button type="button" className={btn} disabled={disabled || source} onClick={() => cmd('bold')} title={t('editor.bold')}>
-          <Bold size={14} />
+          <Bold size={15} />
         </button>
         <button type="button" className={btn} disabled={disabled || source} onClick={() => cmd('italic')} title={t('editor.italic')}>
-          <Italic size={14} />
+          <Italic size={15} />
         </button>
         <button type="button" className={btn} disabled={disabled || source} onClick={() => cmd('formatBlock', 'h2')} title={t('editor.heading')}>
-          <Heading2 size={14} />
+          <Heading2 size={15} />
         </button>
         <button type="button" className={btn} disabled={disabled || source} onClick={() => cmd('insertUnorderedList')} title={t('editor.bullets')}>
-          <List size={14} />
+          <List size={15} />
         </button>
         <button type="button" className={btn} disabled={disabled || source} onClick={() => cmd('insertOrderedList')} title={t('editor.numbered')}>
-          <ListOrdered size={14} />
+          <ListOrdered size={15} />
         </button>
         <button
           type="button"
@@ -60,11 +60,11 @@ export default function RichEditor({
             if (url && /^(https?:|mailto:)/i.test(url)) cmd('createLink', url);
           }}
         >
-          <Link2 size={14} />
+          <Link2 size={15} />
         </button>
         <span className="flex-1" />
-        <button type="button" className={`${btn} ${source ? 'bg-slate-200 dark:bg-slate-700' : ''}`} onClick={() => setSource((s) => !s)} title={t('editor.source')}>
-          <Code size={14} />
+        <button type="button" className={`${btn} ${source ? 'btn-on' : ''}`} onClick={() => setSource((s) => !s)} title={t('editor.source')}>
+          <Code size={15} />
         </button>
       </div>
       {source ? (

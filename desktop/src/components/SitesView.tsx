@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, CheckCircle2, Globe, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { AlertTriangle, ArrowRight, CheckCircle2, ExternalLink, Globe, Pencil, Plus, RefreshCw, ShieldCheck, Trash2, WifiOff } from 'lucide-react';
 import { useApp } from '../state/app';
 import { useSync } from '../state/sync';
 import { ApiError, PressdockApi, normalizeSiteUrl, type Handshake } from '../api/client';
 import { getPassword, openRepo, removeSite, saveSite, type Site } from '../sites/siteStore';
 import { platform } from '../platform';
 import { takeConnectLink, type ConnectLink } from '../sites/connectLink';
-import { FieldWrap, Modal } from './ui';
+import { EmptyState, FieldWrap, Modal, Page, SiteAvatar } from './ui';
+import { timeAgo } from '../lib/time';
 import type { Entity } from '../schema/types';
 
 export const CONNECTOR_URL = 'https://wordpress.org/plugins/pressdock/';
@@ -36,6 +37,12 @@ function errorMessage(e: unknown, t: (k: string, o?: Record<string, unknown>) =>
   return { text: e instanceof Error ? e.message : String(e) };
 }
 
+interface SiteStats {
+  records: number;
+  types: number;
+  pending: number;
+}
+
 interface TestResult {
   handshake: Handshake;
   entities: Entity[];
@@ -43,8 +50,10 @@ interface TestResult {
 
 export default function SitesView() {
   const { t } = useTranslation();
-  const { sites, site: current, selectSite, reloadSites, reloadMeta, online, toast } = useApp();
+  const { sites, site: current, selectSite, reloadSites, reloadMeta, online, toast, lang, counts, pending } = useApp();
   const { obeyErase } = useSync();
+  const [stats, setStats] = useState<Record<string, SiteStats>>({});
+  const [busyId, setBusyId] = useState<string | null>(null);
   const [editing, setEditing] = useState<Site | 'new' | null>(null);
   const [prefill, setPrefill] = useState<ConnectLink | null>(null);
 
@@ -67,8 +76,28 @@ export default function SitesView() {
     if (sites.length === 0) setEditing((e) => e ?? 'new');
   }, [sites.length]);
 
+  // what this device holds for each site; refreshed when the open site changes
+  useEffect(() => {
+    let alive = true;
+    void Promise.all(
+      sites.map(async (s): Promise<[string, SiteStats] | null> => {
+        try {
+          const r = await openRepo(s.id);
+          const [c, e, p] = await Promise.all([r.countByEntity(), r.listEntities(), r.pendingCount()]);
+          return [s.id, { records: e.reduce((n, ent) => n + (c[ent.key] ?? 0), 0), types: e.length, pending: p }];
+        } catch {
+          return null;
+        }
+      }),
+    ).then((list) => alive && setStats(Object.fromEntries(list.filter((x) => x !== null))));
+    return () => {
+      alive = false;
+    };
+  }, [sites, counts, pending]);
+
   async function refreshSchema(s: Site) {
     let api: PressdockApi | null = null;
+    setBusyId(s.id);
     try {
       const pw = await getPassword(s.id);
       if (!pw) throw new Error(t('sites.noPassword'));
@@ -83,6 +112,8 @@ export default function SitesView() {
     } catch (e) {
       if (api && (await obeyErase(e, s, api))) return;
       toast(errorMessage(e, t as never).text, 'error');
+    } finally {
+      setBusyId(null);
     }
   }
 
@@ -96,48 +127,75 @@ export default function SitesView() {
     toast(t('sites.removed'), 'success');
   }
 
+  const addButton = (
+    <button className="btn btn-primary" onClick={() => setEditing('new')}>
+      <Plus size={17} /> {t('sites.add')}
+    </button>
+  );
+
   return (
-    <div className="h-full overflow-y-auto p-6">
-      <div className="mx-auto max-w-3xl">
-        <div className="mb-4 flex items-center justify-between">
-          <h1 className="text-xl font-semibold">{t('sites.title')}</h1>
-          <button className="btn btn-primary" onClick={() => setEditing('new')}>
-            <Plus size={14} /> {t('sites.add')}
-          </button>
-        </div>
-        {sites.length === 0 && <p className="text-slate-500">{t('sites.none')}</p>}
-        <div className="grid gap-3">
-          {sites.map((s) => (
-            <div key={s.id} className={`card flex items-center gap-3 p-4 ${current?.id === s.id ? 'ring-2 ring-brand-500/40' : ''}`}>
-              <Globe className="text-brand-600" size={22} />
-              <div className="min-w-0 flex-1">
-                <div className="font-semibold">
-                  {s.name}
-                  {current?.id === s.id && <span className="badge ml-2 bg-brand-100 text-brand-700">{t('sites.active')}</span>}
+    <>
+      <Page title={t('sites.title')} text={t('sites.intro')} actions={sites.length > 0 && addButton}>
+        {sites.length === 0 && (
+          <div className="card">
+            <EmptyState icon={Globe} title={t('sites.noneTitle')} text={t('sites.none')}>
+              {addButton}
+            </EmptyState>
+          </div>
+        )}
+        <div className="grid gap-4">
+          {sites.map((s) => {
+            const active = current?.id === s.id;
+            const st = stats[s.id];
+            const facts = [
+              ['records', st?.records.toLocaleString()],
+              ['types', st?.types.toLocaleString()],
+              ['pending', st?.pending.toLocaleString()],
+              ['connected', s.lastConnectedAt ? timeAgo(s.lastConnectedAt, lang) : t('sites.never')],
+            ] as const;
+            return (
+              <article key={s.id} className={`card ${active ? 'border-brand-500/60' : ''}`}>
+                <div className="flex flex-wrap items-center gap-4 p-5">
+                  <SiteAvatar name={s.name} seed={s.id} size="h-12 w-12 text-lg" />
+                  <div className="min-w-0 flex-1 basis-48">
+                    <h2 className="flex items-center gap-2 text-base font-semibold">
+                      <span className="truncate">{s.name}</span>
+                      {active && <span className="badge tone-brand">{t('sites.active')}</span>}
+                    </h2>
+                    <p className="truncate text-sm text-muted">
+                      {s.url} · {s.username}
+                    </p>
+                  </div>
+                  {!active && (
+                    <button className="btn" onClick={() => void selectSite(s.id)}>
+                      {t('sites.open')} <ArrowRight size={16} />
+                    </button>
+                  )}
                 </div>
-                <div className="truncate text-xs text-slate-500">
-                  {s.url} · {s.username}
+                <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-line px-5 py-4 sm:grid-cols-4">
+                  {facts.map(([k, v]) => (
+                    <div key={k} className="min-w-0" title={k === 'connected' && s.lastConnectedAt ? new Date(s.lastConnectedAt).toLocaleString() : undefined}>
+                      <dt className="text-xs text-muted">{t(`sites.stat.${k}`)}</dt>
+                      <dd className={`truncate text-[15px] font-semibold tabular-nums ${k === 'pending' && st?.pending ? 'text-amber-700 dark:text-amber-400' : ''}`}>{v ?? '–'}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className="flex flex-wrap items-center gap-1 border-t border-line px-3 py-2">
+                  <button className="btn btn-ghost h-8 px-2.5" disabled={!online || busyId !== null} onClick={() => void refreshSchema(s)}>
+                    <RefreshCw size={15} className={busyId === s.id ? 'animate-spin' : ''} /> {t('sites.refreshSchema')}
+                  </button>
+                  <button className="btn btn-ghost h-8 px-2.5" onClick={() => setEditing(s)}>
+                    <Pencil size={15} /> {t('common.edit')}
+                  </button>
+                  <button className="btn btn-ghost ml-auto h-8 px-2.5 hover:text-red-700 dark:hover:text-red-400" onClick={() => void remove(s)}>
+                    <Trash2 size={15} /> {t('form.remove')}
+                  </button>
                 </div>
-                {s.lastConnectedAt && <div className="text-xs text-slate-400">{t('sites.lastConnected', { date: new Date(s.lastConnectedAt).toLocaleString() })}</div>}
-              </div>
-              {current?.id !== s.id && (
-                <button className="btn" onClick={() => void selectSite(s.id)}>
-                  {t('sites.open')}
-                </button>
-              )}
-              <button className="btn btn-icon" disabled={!online} title={t('sites.refreshSchema')} aria-label={t('sites.refreshSchema')} onClick={() => void refreshSchema(s)}>
-                <RefreshCw size={14} />
-              </button>
-              <button className="btn btn-icon" title={t('common.edit')} aria-label={t('common.edit')} onClick={() => setEditing(s)}>
-                <Pencil size={14} />
-              </button>
-              <button className="btn btn-icon" title={t('common.delete')} aria-label={t('common.delete')} onClick={() => void remove(s)}>
-                <Trash2 size={14} />
-              </button>
-            </div>
-          ))}
+              </article>
+            );
+          })}
         </div>
-      </div>
+      </Page>
       {editing && (
         <SiteDialog
           site={editing === 'new' ? null : editing}
@@ -148,7 +206,7 @@ export default function SitesView() {
           }}
         />
       )}
-    </div>
+    </>
   );
 }
 
@@ -239,6 +297,7 @@ function SiteDialog({ site, prefill, onClose }: { site: Site | null; prefill?: C
     <Modal
       wide
       title={site ? t('sites.edit') : t('sites.add')}
+      description={site ? undefined : t('sites.addText')}
       onClose={onClose}
       footer={
         <>
@@ -246,7 +305,7 @@ function SiteDialog({ site, prefill, onClose }: { site: Site | null; prefill?: C
             {t('common.cancel')}
           </button>
           <button className="btn" disabled={busy || !url.trim() || !username.trim() || (!site && !password.trim()) || !online} onClick={() => void test()}>
-            {busy ? t('sites.testing') : t('sites.test')}
+            <RefreshCw size={15} className={busy ? 'animate-spin' : ''} /> {busy ? t('sites.testing') : t('sites.test')}
           </button>
           <button className="btn btn-primary" disabled={busy || !valid} onClick={() => void save()}>
             {t('common.save')}
@@ -254,7 +313,7 @@ function SiteDialog({ site, prefill, onClose }: { site: Site | null; prefill?: C
         </>
       }
     >
-      <div className="grid gap-3">
+      <div className="grid gap-4 pt-1 sm:grid-cols-2">
         <FieldWrap label={t('sites.name')}>
           <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="My WordPress site" />
         </FieldWrap>
@@ -264,30 +323,52 @@ function SiteDialog({ site, prefill, onClose }: { site: Site | null; prefill?: C
         <FieldWrap label={t('sites.username')}>
           <input className="input" autoComplete="off" value={username} onChange={(e) => setUsername(e.target.value)} />
         </FieldWrap>
-        <FieldWrap label={t('sites.appPassword')} hint={site ? t('sites.keepPassword') : undefined}>
+        <FieldWrap label={t('sites.appPassword')}>
           <input className="input" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="xxxx xxxx xxxx xxxx xxxx xxxx" />
         </FieldWrap>
+        <p className="hint -mt-1.5 sm:col-span-full">
+          {site ? t('sites.keepPassword') : t('sites.passwordHelp')}{' '}
+          {/^https?:\/\/[^/\s]+/i.test(url.trim()) && (
+            <button
+              type="button"
+              className="inline-flex items-center gap-1 font-medium text-accent hover:underline"
+              onClick={() => void platform.openUrl(`${normalizeSiteUrl(url)}/wp-admin/profile.php#application-passwords-section`)}
+            >
+              {t('sites.openProfile')} <ExternalLink size={12} />
+            </button>
+          )}
+        </p>
         {platform.isTauri ? (
-          <p className="text-xs text-slate-500">{t('sites.keychainNote')}</p>
+          <p className="note tone-neutral text-[13px] sm:col-span-full">
+            <ShieldCheck size={17} className="mt-0.5 shrink-0" /> {t('sites.keychainNote')}
+          </p>
         ) : (
-          <div className="space-y-1">
-            <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" className="accent-brand-600" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+          <div className="space-y-1.5 sm:col-span-full">
+            <label className="flex cursor-pointer items-center gap-2.5 text-sm">
+              <input type="checkbox" className="check" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
               {t('sites.rememberPassword')}
             </label>
-            <p className="text-xs text-slate-500">{remember ? t('sites.rememberNote') : t('sites.webNote')}</p>
+            <p className="hint">{remember ? t('sites.rememberNote') : t('sites.webNote')}</p>
           </div>
         )}
-        {insecureFromHttps && <p className="text-xs text-amber-600">{t('sites.mixedContent')}</p>}
-        {!online && <p className="text-xs text-amber-600">{t('sites.offlineNote')}</p>}
+        {insecureFromHttps && (
+          <p className="note tone-amber sm:col-span-full">
+            <AlertTriangle size={17} className="mt-0.5 shrink-0" /> {t('sites.mixedContent')}
+          </p>
+        )}
+        {!online && (
+          <p className="note tone-amber sm:col-span-full">
+            <WifiOff size={17} className="mt-0.5 shrink-0" /> {t('sites.offlineNote')}
+          </p>
+        )}
 
         {error && (
-          <div className="flex gap-2 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
-            <AlertTriangle size={16} className="mt-0.5 shrink-0" />
-            <div>
+          <div className="note tone-red sm:col-span-full" role="alert">
+            <AlertTriangle size={17} className="mt-0.5 shrink-0" />
+            <div className="min-w-0 break-words">
               <p>{error.text}</p>
               {error.install && (
-                <button className="mt-2 underline" onClick={() => void platform.openUrl(CONNECTOR_URL)}>
+                <button className="mt-1.5 font-medium underline" onClick={() => void platform.openUrl(CONNECTOR_URL)}>
                   {t('sites.installConnector')}
                 </button>
               )}
@@ -295,23 +376,27 @@ function SiteDialog({ site, prefill, onClose }: { site: Site | null; prefill?: C
           </div>
         )}
         {result && (
-          <div className="rounded-md border border-emerald-300 bg-emerald-50 p-3 text-sm dark:border-emerald-900 dark:bg-emerald-950/30">
-            <p className="flex items-center gap-2 font-medium text-emerald-800 dark:text-emerald-300">
-              <CheckCircle2 size={16} /> {t('sites.connected', { site: result.handshake.site.name })}
-            </p>
-            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-              WordPress {result.handshake.site.wp_version} · Connector {result.handshake.site.plugin_version} · API {result.handshake.site.api_version} · {result.handshake.user.display_name}
-              {!result.handshake.https && ' · HTTP'}
-            </p>
-            <p className="mt-2 text-xs font-semibold">{t('sites.accessible', { count: result.entities.length })}</p>
-            <ul className="mt-1 grid grid-cols-2 gap-x-4 gap-y-0.5 text-xs">
-              {result.entities.map((e) => (
-                <li key={e.key}>
-                  <span className="text-slate-500">{e.group}</span> · {e.label}{' '}
-                  <span className="text-slate-400">({(['read', 'create', 'update', 'delete'] as const).filter((a) => e.actions[a]).map((a) => a[0].toUpperCase()).join('')})</span>
-                </li>
-              ))}
-            </ul>
+          <div className="rounded-lg border border-line sm:col-span-full" role="status">
+            <div className="note tone-green rounded-b-none">
+              <CheckCircle2 size={17} className="mt-0.5 shrink-0" />
+              <div>
+                <p className="font-semibold">{t('sites.connected', { site: result.handshake.site.name })}</p>
+                <p className="text-xs">
+                  WordPress {result.handshake.site.wp_version} · Connector {result.handshake.site.plugin_version} · API {result.handshake.site.api_version} · {result.handshake.user.display_name}
+                  {!result.handshake.https && ' · HTTP'}
+                </p>
+              </div>
+            </div>
+            <div className="p-3.5">
+              <p className="mb-2 text-[13px] font-medium">{t('sites.accessible', { count: result.entities.length })}</p>
+              <ul className="flex flex-wrap gap-1.5">
+                {result.entities.map((e) => (
+                  <li key={e.key} className="badge tone-neutral" title={`${e.group} · ${(['read', 'create', 'update', 'delete'] as const).filter((a) => e.actions[a]).join(', ')}`}>
+                    {e.label}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         )}
       </div>
