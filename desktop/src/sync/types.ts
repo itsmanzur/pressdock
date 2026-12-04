@@ -1,4 +1,4 @@
-import type { RecordData, ServerSnapshot } from '../schema/types';
+import type { Entity, RecordData, ServerSnapshot } from '../schema/types';
 
 /** Wire format of POST /push ops (docs/api-contract.md §5). */
 export interface PushOp {
@@ -60,6 +60,14 @@ export interface SyncApi {
   push(batchId: string, ops: PushOp[]): Promise<PushResponse>;
   pull(entity: string, since: number, limit: number): Promise<PullResponse>;
   undo(batchId: string): Promise<{ restored: number; errors: unknown[] }>;
+}
+
+/** What the app needs from the open site: a real one (PressdockApi) or the sample shop (DemoServer). */
+export interface SiteApi extends SyncApi {
+  /** null: nothing to refresh */
+  entities(): Promise<Entity[] | null>;
+  /** tell the site that its erase order was carried out */
+  confirmErased(): Promise<void>;
 }
 
 export interface SyncSummary {

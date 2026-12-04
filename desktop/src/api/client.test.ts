@@ -70,3 +70,16 @@ describe('remote erase order', () => {
     await expect(api().handshake()).rejects.toMatchObject({ kind: 'auth' });
   });
 });
+
+describe('probe', () => {
+  it('sends no credentials and takes "sign in" as a good answer', async () => {
+    const f = vi.fn(async (_url: string, _init: RequestInit) => json({ code: 'pdock_not_authenticated' }, 401));
+    vi.stubGlobal('fetch', f);
+    await PressdockApi.probe('https://probe1.test');
+    expect(f.mock.calls[0][1].headers).not.toHaveProperty('Authorization');
+  });
+  it('reports a site without the Connector', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => json({ code: 'rest_no_route' }, 404)));
+    await expect(PressdockApi.probe('https://probe2.test')).rejects.toMatchObject({ kind: 'not_installed' });
+  });
+});

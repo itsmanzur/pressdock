@@ -627,8 +627,9 @@ final class SettingsPage {
 							</li>
 							<li>
 								<strong><?php esc_html_e( 'Paste the Application Password and save', 'pressdock' ); ?></strong>
-								<span class="pdock-muted"><?php esc_html_e( 'Adding the site by hand (for example in the desktop app)? Use these values together with the Application Password.', 'pressdock' ); ?></span>
+								<span class="pdock-muted"><?php esc_html_e( 'Using the desktop app? Choose "Connect a site" and paste this link as the site address; it fills in the username too.', 'pressdock' ); ?></span>
 								<?php
+								self::copy_field( 'pdock-connect-link', __( 'Connect link', 'pressdock' ), self::connect_url() );
 								self::copy_field( 'pdock-site-url', __( 'Site URL', 'pressdock' ), home_url() );
 								self::copy_field( 'pdock-username', __( 'Username', 'pressdock' ), wp_get_current_user()->user_login );
 								?>

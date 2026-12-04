@@ -9,6 +9,9 @@ import RecordForm from './components/RecordForm';
 import { ConflictsView, HistoryView } from './components/SyncViews';
 import ImportWizard from './components/ImportWizard';
 import { AboutView, SettingsView } from './components/InfoViews';
+import ConnectWizard from './components/ConnectWizard';
+import DemoBar from './components/DemoBar';
+import type { ConnectLink } from './sites/connectLink';
 import { EmptyState } from './components/ui';
 
 const TOAST = {
@@ -21,6 +24,8 @@ export default function App() {
   const { t } = useTranslation();
   const { ready, view, site, entities, toasts, dismissToast, navigate } = useApp();
   const [menu, setMenu] = useState(false);
+  const [connect, setConnect] = useState<{ link: ConnectLink | null } | null>(null);
+  const openConnect = (link?: ConnectLink) => setConnect({ link: link ?? null });
   const closeMenu = useCallback(() => setMenu(false), []);
   if (!ready)
     return (
@@ -32,7 +37,7 @@ export default function App() {
   let main;
   switch (view.name) {
     case 'sites':
-      main = <SitesView />;
+      main = <SitesView onConnect={openConnect} />;
       break;
     case 'entity':
       main = <EntityView key={`${site?.id}:${view.key}`} entityKey={view.key} />;
@@ -62,6 +67,7 @@ export default function App() {
       <Sidebar open={menu} onClose={closeMenu} />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar onMenu={() => setMenu(true)} />
+        <DemoBar onConnect={() => openConnect()} />
         <main className="min-h-0 flex-1">
           {site && entities.length === 0 && view.name === 'entity' ? (
             <EmptyState icon={Database} title={t('nav.noEntitiesTitle')} text={t('nav.noEntities')}>
@@ -74,6 +80,7 @@ export default function App() {
           )}
         </main>
       </div>
+      {connect && <ConnectWizard prefill={connect.link} onClose={() => setConnect(null)} />}
       <div className="pointer-events-none fixed bottom-5 left-1/2 z-[60] flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 flex-col gap-2" role="log" aria-live="polite">
         {toasts.map((x) => {
           const { icon: Icon, cls } = TOAST[x.kind];

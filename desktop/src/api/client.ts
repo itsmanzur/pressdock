@@ -1,6 +1,6 @@
 import type { Entity, EntityActions, EntitySchema } from '../schema/types';
 import { platform } from '../platform';
-import type { PullResponse, PushOp, PushResponse, SyncApi } from '../sync/types';
+import type { PullResponse, PushOp, PushResponse, SiteApi } from '../sync/types';
 
 export type ApiErrorKind =
   | 'network' // offline, DNS, TLS, refused
@@ -72,14 +72,26 @@ const TIMEOUT_MS = 20_000;
 const routeStyle = new Map<string, 'pretty' | 'query'>();
 
 /** Thin typed wrapper over the pressdock/v1 REST API (contract: docs/api-contract.md). */
-export class PressdockApi implements SyncApi {
+export class PressdockApi implements SiteApi {
   private readonly base: string;
-  private readonly auth: string;
+  private readonly auth: Record<string, string>;
 
   constructor(creds: SiteCredentials) {
     this.base = normalizeSiteUrl(creds.url);
     // Application Passwords are shown with spaces; WordPress accepts them either way.
-    this.auth = 'Basic ' + utf8b64(`${creds.username}:${creds.password}`);
+    this.auth = creds.username ? { Authorization: 'Basic ' + utf8b64(`${creds.username}:${creds.password}`) } : {};
+  }
+
+  /**
+   * Is the Connector there? Asked without credentials (WordPress checks a wrong password before it looks for the
+   * route), so "please sign in" is the good answer. Throws when the site is unreachable or has no Connector.
+   */
+  static async probe(url: string): Promise<void> {
+    try {
+      await new PressdockApi({ url, username: '', password: '' }).handshake();
+    } catch (e) {
+      if (!(e instanceof ApiError) || (e.kind !== 'auth' && e.kind !== 'forbidden')) throw e;
+    }
   }
 
   private async raw(url: string, init: RequestInit = {}): Promise<Response> {
@@ -89,7 +101,7 @@ export class PressdockApi implements SyncApi {
       return await platform.fetch(url, {
         ...init,
         signal: ctl.signal,
-        headers: { Accept: 'application/json', Authorization: this.auth, ...(init.headers ?? {}) },
+        headers: { Accept: 'application/json', ...this.auth, ...(init.headers ?? {}) },
       });
     } catch (e) {
       if (ctl.signal.aborted) throw new ApiError('timeout', 'Request timed out');

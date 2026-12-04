@@ -48,7 +48,6 @@
     "title": "WordPress sites",
     "add": "Add site",
     "edit": "Edit site",
-    "none": "No sites yet. Add your first WordPress site to begin.",
     "active": "Active",
     "open": "Open",
     "name": "Display name",
@@ -88,9 +87,6 @@
     "rememberNote": "The password is stored in this browser's storage. Use this only on your own computer. You can revoke it any time in WordPress (Users → Profile → Application Passwords).",
     "mixedContent": "This web app runs on HTTPS, so browsers block requests to an http:// site. Use the site's https:// address, or the desktop app for local development sites.",
     "intro": "Sites you manage from this device.",
-    "noneTitle": "Connect your first site",
-    "addText": "The site needs the Pressdock Connector plugin.",
-    "passwordHelp": "An Application Password is separate from your login password. Create one in your WordPress profile.",
     "openProfile": "Open WordPress profile",
     "never": "Never",
     "stat": {
@@ -390,5 +386,43 @@
     "deleteTitle": "Delete {{count}} records?",
     "deleteConfirm": "Delete {{count}}",
     "deleteSynced": "{{count}} of these exist on the site and will be removed there on the next sync (you can undo a sync from History)."
+  },
+  "welcome": {
+    "title": "Welcome to Pressdock",
+    "text": "Work on the data of your WordPress plugins like a spreadsheet, with or without internet, then send the changes to your site.",
+    "connectTitle": "Connect your site",
+    "connectText": "Takes about two minutes. You need a WordPress site with the free Pressdock Connector plugin.",
+    "connect": "Connect a site",
+    "demoTitle": "Look around first",
+    "demoText": "Open a sample shop with customers, products and orders. Change anything you like; nothing leaves this device.",
+    "demo": "Open the sample shop"
+  },
+  "connect": {
+    "title": "Connect a site",
+    "step": "Step {{n}} of 2",
+    "address": "Site address",
+    "addressHint": "The address visitors use. You can also paste the connect link from the Pressdock page of your WordPress dashboard.",
+    "next": "Continue",
+    "checking": "Checking…",
+    "anyway": "Continue anyway",
+    "makeTitle": "Create a password for this device",
+    "makeText": "WordPress opens on {{host}}. Log in if it asks, approve Pressdock, then copy the password it shows and paste it below. Your own login password stays private.",
+    "make": "Create password in WordPress",
+    "connect": "Connect",
+    "exists": "This site is already connected with this username.",
+    "done_one": "Connected to “{{site}}”. {{count}} data type is ready.",
+    "done_other": "Connected to “{{site}}”. {{count}} data types are ready."
+  },
+  "demo": {
+    "tag": "Sample data on this device",
+    "label": "Sample shop.",
+    "connect": "Connect your site",
+    "confirmRemove": "Remove the sample shop and everything you changed in it?",
+    "tip": {
+      "sync": "Some changes are waiting. Press Sync to send them.",
+      "conflict": "Someone changed the same record on the site. Open Conflicts to choose what to keep.",
+      "choose": "Choose a record, pick a value for each field, then press Apply choices.",
+      "edit": "Double-click a cell to change it. Sync history lets you undo what was sent."
+    }
   }
 }

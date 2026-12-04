@@ -19,6 +19,7 @@ desktop/
    │  └─ repo.ts               SiteRepo: ALL reads/writes of records + outbox
    ├─ api/client.ts            PressdockApi: /handshake, /entities (+ typed errors)
    ├─ sites/siteStore.ts       site list (plugin-store, no secrets) + password in keychain + per-site DB
+   ├─ sites/demo.ts            sample shop: DemoServer stands in for the Connector, inside the app
    ├─ schema/                  types.ts (field types) · validate.ts (required/types/enums)
    ├─ sync/                    ← NEXT STEP. Today: interface only (index.ts)
    ├─ io/                      parse (CSV/XLSX) · mapping · coerce · plan (validate + match, pure) ·

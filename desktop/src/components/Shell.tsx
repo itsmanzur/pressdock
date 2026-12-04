@@ -48,7 +48,7 @@ function SiteSwitcher() {
           )}
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm leading-5 font-semibold">{site?.name ?? t('nav.noSite')}</span>
-            <span className="block truncate text-xs leading-4 text-muted">{site ? host(site.url) : t('nav.manageSites')}</span>
+            <span className="block truncate text-xs leading-4 text-muted">{site?.demo ? t('demo.tag') : site ? host(site.url) : t('nav.manageSites')}</span>
           </span>
           <ChevronsUpDown size={16} className="shrink-0 text-faint" />
         </button>

@@ -1,41 +1,17 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, ArrowRight, CheckCircle2, ExternalLink, Globe, Pencil, Plus, RefreshCw, ShieldCheck, Trash2, WifiOff } from 'lucide-react';
+import { AlertTriangle, ArrowRight, CheckCircle2, ExternalLink, Pencil, Plus, RefreshCw, Trash2, WifiOff } from 'lucide-react';
 import { useApp } from '../state/app';
 import { useSync } from '../state/sync';
-import { ApiError, PressdockApi, normalizeSiteUrl, type Handshake } from '../api/client';
+import { PressdockApi, normalizeSiteUrl, type Handshake } from '../api/client';
 import { getPassword, openRepo, removeSite, saveSite, type Site } from '../sites/siteStore';
 import { platform } from '../platform';
 import { takeConnectLink, type ConnectLink } from '../sites/connectLink';
-import { EmptyState, FieldWrap, Modal, Page, SiteAvatar } from './ui';
+import { PasswordStorage, SiteError, errorMessage, isMixedContent } from './siteParts';
+import Welcome from './Welcome';
+import { FieldWrap, Modal, Page, SiteAvatar } from './ui';
 import { timeAgo } from '../lib/time';
 import type { Entity } from '../schema/types';
-
-export const CONNECTOR_URL = 'https://wordpress.org/plugins/pressdock/';
-
-function errorMessage(e: unknown, t: (k: string, o?: Record<string, unknown>) => string): { text: string; install?: boolean } {
-  if (e instanceof ApiError) {
-    switch (e.kind) {
-      case 'not_installed':
-        return { text: t('sites.err.notInstalled'), install: true };
-      case 'auth':
-        return { text: t('sites.err.auth') };
-      case 'wipe':
-        return { text: t('sites.err.wipe') };
-      case 'forbidden':
-        return { text: t('sites.err.forbidden') };
-      case 'insecure':
-        return { text: t('sites.err.insecure') };
-      case 'timeout':
-        return { text: t('sites.err.timeout') };
-      case 'network':
-        return { text: t(platform.isTauri ? 'sites.err.networkDesktop' : 'sites.err.network', { detail: e.message }) };
-      default:
-        return { text: t('sites.err.http', { detail: e.message }) };
-    }
-  }
-  return { text: e instanceof Error ? e.message : String(e) };
-}
 
 interface SiteStats {
   records: number;
@@ -48,33 +24,25 @@ interface TestResult {
   entities: Entity[];
 }
 
-export default function SitesView() {
+export default function SitesView({ onConnect }: { onConnect: (link?: ConnectLink) => void }) {
   const { t } = useTranslation();
   const { sites, site: current, selectSite, reloadSites, reloadMeta, online, toast, lang, counts, pending } = useApp();
   const { obeyErase } = useSync();
   const [stats, setStats] = useState<Record<string, SiteStats>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [editing, setEditing] = useState<Site | 'new' | null>(null);
-  const [prefill, setPrefill] = useState<ConnectLink | null>(null);
+  const [editing, setEditing] = useState<Site | null>(null);
 
   // "Open in Pressdock" link from the WordPress dashboard: reuse a matching site, else prefill a new one
   useEffect(() => {
     const link = takeConnectLink();
     if (!link) return;
     const url = normalizeSiteUrl(link.url);
-    const existing = sites.find((s) => normalizeSiteUrl(s.url) === url && s.username.toLowerCase() === link.username.toLowerCase());
+    const existing = sites.find((s) => !s.demo && normalizeSiteUrl(s.url) === url && s.username.toLowerCase() === link.username.toLowerCase());
     if (existing) setEditing(existing);
-    else {
-      setPrefill(link);
-      setEditing('new');
-    }
+    else onConnect(link);
     // run once on mount
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  useEffect(() => {
-    if (sites.length === 0) setEditing((e) => e ?? 'new');
-  }, [sites.length]);
 
   // what this device holds for each site; refreshed when the open site changes
   useEffect(() => {
@@ -120,29 +88,26 @@ export default function SitesView() {
   async function remove(s: Site) {
     const repo = await openRepo(s.id);
     const pending = await repo.pendingCount();
-    const msg = pending > 0 ? t('sites.confirmRemovePending', { name: s.name, count: pending }) : t('sites.confirmRemove', { name: s.name });
+    const msg = s.demo ? t('demo.confirmRemove') : pending > 0 ? t('sites.confirmRemovePending', { name: s.name, count: pending }) : t('sites.confirmRemove', { name: s.name });
     if (!(await platform.confirm(msg))) return;
     await removeSite(s.id);
     await reloadSites();
     toast(t('sites.removed'), 'success');
   }
 
-  const addButton = (
-    <button className="btn btn-primary" onClick={() => setEditing('new')}>
-      <Plus size={17} /> {t('sites.add')}
-    </button>
-  );
+  if (sites.length === 0) return <Welcome onConnect={() => onConnect()} />;
 
   return (
     <>
-      <Page title={t('sites.title')} text={t('sites.intro')} actions={sites.length > 0 && addButton}>
-        {sites.length === 0 && (
-          <div className="card">
-            <EmptyState icon={Globe} title={t('sites.noneTitle')} text={t('sites.none')}>
-              {addButton}
-            </EmptyState>
-          </div>
-        )}
+      <Page
+        title={t('sites.title')}
+        text={t('sites.intro')}
+        actions={
+          <button className="btn btn-primary" onClick={() => onConnect()}>
+            <Plus size={17} /> {t('sites.add')}
+          </button>
+        }
+      >
         <div className="grid gap-4">
           {sites.map((s) => {
             const active = current?.id === s.id;
@@ -163,7 +128,7 @@ export default function SitesView() {
                       {active && <span className="badge tone-brand">{t('sites.active')}</span>}
                     </h2>
                     <p className="truncate text-sm text-muted">
-                      {s.url} · {s.username}
+                      {s.demo ? t('demo.tag') : `${s.url} · ${s.username}`}
                     </p>
                   </div>
                   {!active && (
@@ -181,12 +146,16 @@ export default function SitesView() {
                   ))}
                 </dl>
                 <div className="flex flex-wrap items-center gap-1 border-t border-line px-3 py-2">
-                  <button className="btn btn-ghost h-8 px-2.5" disabled={!online || busyId !== null} onClick={() => void refreshSchema(s)}>
-                    <RefreshCw size={15} className={busyId === s.id ? 'animate-spin' : ''} /> {t('sites.refreshSchema')}
-                  </button>
-                  <button className="btn btn-ghost h-8 px-2.5" onClick={() => setEditing(s)}>
-                    <Pencil size={15} /> {t('common.edit')}
-                  </button>
+                  {!s.demo && (
+                    <>
+                      <button className="btn btn-ghost h-8 px-2.5" disabled={!online || busyId !== null} onClick={() => void refreshSchema(s)}>
+                        <RefreshCw size={15} className={busyId === s.id ? 'animate-spin' : ''} /> {t('sites.refreshSchema')}
+                      </button>
+                      <button className="btn btn-ghost h-8 px-2.5" onClick={() => setEditing(s)}>
+                        <Pencil size={15} /> {t('common.edit')}
+                      </button>
+                    </>
+                  )}
                   <button className="btn btn-ghost ml-auto h-8 px-2.5 hover:text-red-700 dark:hover:text-red-400" onClick={() => void remove(s)}>
                     <Trash2 size={15} /> {t('form.remove')}
                   </button>
@@ -196,38 +165,28 @@ export default function SitesView() {
           })}
         </div>
       </Page>
-      {editing && (
-        <SiteDialog
-          site={editing === 'new' ? null : editing}
-          prefill={editing === 'new' ? prefill : null}
-          onClose={() => {
-            setEditing(null);
-            setPrefill(null);
-          }}
-        />
-      )}
+      {editing && <SiteDialog site={editing} onClose={() => setEditing(null)} />}
     </>
   );
 }
 
-function SiteDialog({ site, prefill, onClose }: { site: Site | null; prefill?: ConnectLink | null; onClose: () => void }) {
+function SiteDialog({ site, onClose }: { site: Site; onClose: () => void }) {
   const { t } = useTranslation();
-  const { online, reloadSites, selectSite, site: currentSite, reloadMeta, toast } = useApp();
+  const { online, reloadSites, site: currentSite, reloadMeta, toast } = useApp();
   const { obeyErase } = useSync();
-  const [name, setName] = useState(site?.name ?? '');
-  const [url, setUrl] = useState(site?.url ?? prefill?.url ?? '');
-  const [username, setUsername] = useState(site?.username ?? prefill?.username ?? '');
+  const [name, setName] = useState(site.name);
+  const [url, setUrl] = useState(site.url);
+  const [username, setUsername] = useState(site.username);
   const [password, setPassword] = useState('');
   const [remember, setRemember] = useState(false);
   useEffect(() => {
     if (!platform.isTauri) void platform.kv.get<boolean>('remember-passwords').then((v) => setRemember(v === true));
   }, []);
-  const insecureFromHttps = !platform.isTauri && location.protocol === 'https:' && /^http:\/\//i.test(url.trim());
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<TestResult | null>(null);
   const [error, setError] = useState<{ text: string; install?: boolean } | null>(null);
 
-  const valid = name.trim() && url.trim() && username.trim() && (site || password.trim());
+  const valid = name.trim() && url.trim() && username.trim();
 
   async function test(): Promise<TestResult | null> {
     setBusy(true);
@@ -235,7 +194,7 @@ function SiteDialog({ site, prefill, onClose }: { site: Site | null; prefill?: C
     setResult(null);
     let api: PressdockApi | null = null;
     try {
-      const pw = password.trim() || (site ? await getPassword(site.id) : null);
+      const pw = password.trim() || (await getPassword(site.id));
       if (!pw) throw new Error(t('sites.noPassword'));
       api = new PressdockApi({ url, username: username.trim(), password: pw });
       const handshake = await api.handshake();
@@ -246,7 +205,7 @@ function SiteDialog({ site, prefill, onClose }: { site: Site | null; prefill?: C
       return r;
     } catch (e) {
       // an erase order counts for the saved site only if it was asked as that site's user
-      const same = site && normalizeSiteUrl(url) === normalizeSiteUrl(site.url) && username.trim().toLowerCase() === site.username.toLowerCase();
+      const same = normalizeSiteUrl(url) === normalizeSiteUrl(site.url) && username.trim().toLowerCase() === site.username.toLowerCase();
       if (api && same && (await obeyErase(e, site, api))) {
         onClose();
         return null;
@@ -261,29 +220,25 @@ function SiteDialog({ site, prefill, onClose }: { site: Site | null; prefill?: C
   async function save() {
     setBusy(true);
     try {
-      const id = site?.id ?? crypto.randomUUID();
+      const { id } = site;
       const record: Site = {
-        id,
+        ...site,
         name: name.trim(),
         url: normalizeSiteUrl(url),
         username: username.trim(),
-        createdAt: site?.createdAt ?? new Date().toISOString(),
-        wpSiteName: result?.handshake.site.name ?? site?.wpSiteName,
-        lastConnectedAt: result ? new Date().toISOString() : site?.lastConnectedAt,
+        wpSiteName: result?.handshake.site.name ?? site.wpSiteName,
+        lastConnectedAt: result ? new Date().toISOString() : site.lastConnectedAt,
       };
       // desktop: password goes to the OS keychain only; web: this tab, or this browser if the user opted in
       if (!platform.isTauri) await platform.kv.set('remember-passwords', remember);
-      const pw = password.trim() || (!platform.isTauri && site ? ((await getPassword(site.id)) ?? undefined) : undefined);
+      const pw = password.trim() || (!platform.isTauri ? ((await getPassword(site.id)) ?? undefined) : undefined);
       await saveSite(record, pw);
       if (result) {
         const repo = await openRepo(id);
         await repo.saveEntities(result.entities);
       }
       await reloadSites();
-      if (!site || currentSite?.id === id) {
-        if (!site) await selectSite(id);
-        else await reloadMeta();
-      }
+      if (currentSite?.id === id) await reloadMeta();
       toast(t('sites.saved'), 'success');
       onClose();
     } catch (e) {
@@ -296,15 +251,14 @@ function SiteDialog({ site, prefill, onClose }: { site: Site | null; prefill?: C
   return (
     <Modal
       wide
-      title={site ? t('sites.edit') : t('sites.add')}
-      description={site ? undefined : t('sites.addText')}
+      title={t('sites.edit')}
       onClose={onClose}
       footer={
         <>
           <button className="btn" onClick={onClose}>
             {t('common.cancel')}
           </button>
-          <button className="btn" disabled={busy || !url.trim() || !username.trim() || (!site && !password.trim()) || !online} onClick={() => void test()}>
+          <button className="btn" disabled={busy || !url.trim() || !username.trim() || !online} onClick={() => void test()}>
             <RefreshCw size={15} className={busy ? 'animate-spin' : ''} /> {busy ? t('sites.testing') : t('sites.test')}
           </button>
           <button className="btn btn-primary" disabled={busy || !valid} onClick={() => void save()}>
@@ -327,7 +281,7 @@ function SiteDialog({ site, prefill, onClose }: { site: Site | null; prefill?: C
           <input className="input" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="xxxx xxxx xxxx xxxx xxxx xxxx" />
         </FieldWrap>
         <p className="hint -mt-1.5 sm:col-span-full">
-          {site ? t('sites.keepPassword') : t('sites.passwordHelp')}{' '}
+          {t('sites.keepPassword')}{' '}
           {/^https?:\/\/[^/\s]+/i.test(url.trim()) && (
             <button
               type="button"
@@ -338,20 +292,8 @@ function SiteDialog({ site, prefill, onClose }: { site: Site | null; prefill?: C
             </button>
           )}
         </p>
-        {platform.isTauri ? (
-          <p className="note tone-neutral text-[13px] sm:col-span-full">
-            <ShieldCheck size={17} className="mt-0.5 shrink-0" /> {t('sites.keychainNote')}
-          </p>
-        ) : (
-          <div className="space-y-1.5 sm:col-span-full">
-            <label className="flex cursor-pointer items-center gap-2.5 text-sm">
-              <input type="checkbox" className="check" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
-              {t('sites.rememberPassword')}
-            </label>
-            <p className="hint">{remember ? t('sites.rememberNote') : t('sites.webNote')}</p>
-          </div>
-        )}
-        {insecureFromHttps && (
+        <PasswordStorage remember={remember} setRemember={setRemember} />
+        {isMixedContent(url) && (
           <p className="note tone-amber sm:col-span-full">
             <AlertTriangle size={17} className="mt-0.5 shrink-0" /> {t('sites.mixedContent')}
           </p>
@@ -362,19 +304,7 @@ function SiteDialog({ site, prefill, onClose }: { site: Site | null; prefill?: C
           </p>
         )}
 
-        {error && (
-          <div className="note tone-red sm:col-span-full" role="alert">
-            <AlertTriangle size={17} className="mt-0.5 shrink-0" />
-            <div className="min-w-0 break-words">
-              <p>{error.text}</p>
-              {error.install && (
-                <button className="mt-1.5 font-medium underline" onClick={() => void platform.openUrl(CONNECTOR_URL)}>
-                  {t('sites.installConnector')}
-                </button>
-              )}
-            </div>
-          </div>
-        )}
+        {error && <SiteError error={error} />}
         {result && (
           <div className="rounded-lg border border-line sm:col-span-full" role="status">
             <div className="note tone-green rounded-b-none">

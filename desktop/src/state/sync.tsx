@@ -1,10 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError, PressdockApi } from '../api/client';
-import { getPassword, removeSite, type Site } from '../sites/siteStore';
+import { getPassword, openRepo, removeSite, type Site } from '../sites/siteStore';
+import { DemoServer } from '../sites/demo';
 import { platform } from '../platform';
 import { SyncEngine, isSyncing } from '../sync/engine';
-import type { SyncPlan, SyncSettings, SyncSummary } from '../sync/types';
+import type { SiteApi, SyncPlan, SyncSettings, SyncSummary } from '../sync/types';
 import { useApp } from './app';
 import SyncPreview from '../components/SyncPreview';
 import { Modal } from '../components/ui';
@@ -18,12 +19,12 @@ interface SyncCtx {
   setSettings(s: SyncSettings): void;
   syncNow(): Promise<void>;
   /** the API client for the current site (null while unavailable) */
-  api(): Promise<PressdockApi | null>;
+  api(): Promise<SiteApi | null>;
   /**
    * If the error is the site's remote erase order ("Remove & erase" in the Connector), delete the site from
    * this device and return true. Call it only for requests made to that site as that site's user.
    */
-  obeyErase(error: unknown, site: Site, api: PressdockApi): Promise<boolean>;
+  obeyErase(error: unknown, site: Site, api: SiteApi): Promise<boolean>;
 }
 
 const Ctx = createContext<SyncCtx | null>(null);
@@ -45,7 +46,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   const [lastSyncAt, setLastSyncAt] = useState<string | null>(null);
   const [settings, setSettingsState] = useState<SyncSettings>(DEFAULTS);
   const [confirmReq, setConfirmReq] = useState<{ plan: SyncPlan; resolve: (ok: boolean) => void } | null>(null);
-  const apiRef = useRef<{ siteId: string; api: PressdockApi } | null>(null);
+  const apiRef = useRef<{ siteId: string; api: SiteApi } | null>(null);
   const warned = useRef(false);
   const [erased, setErased] = useState<string[]>([]);
   const erasing = useRef(new Set<string>());
@@ -60,12 +61,12 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     void platform.kv.set('syncSettings', s);
   }, []);
 
-  const getApi = useCallback(async (): Promise<PressdockApi | null> => {
+  const getApi = useCallback(async (): Promise<SiteApi | null> => {
     if (!site) return null;
     if (apiRef.current?.siteId === site.id) return apiRef.current.api;
-    const pw = await getPassword(site.id);
-    if (!pw) return null;
-    const api = new PressdockApi({ url: site.url, username: site.username, password: pw });
+    const pw = site.demo ? null : await getPassword(site.id);
+    if (!site.demo && !pw) return null;
+    const api = site.demo ? await DemoServer.open((await openRepo(site.id)).db) : new PressdockApi({ url: site.url, username: site.username, password: pw! });
     apiRef.current = { siteId: site.id, api };
     return api;
   }, [site]);
@@ -76,7 +77,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     setLastSyncAt(null);
   }, [site?.id, site?.url, site?.username]);
 
-  const obeyErase = useCallback(async (error: unknown, s: Site, api: PressdockApi): Promise<boolean> => {
+  const obeyErase = useCallback(async (error: unknown, s: Site, api: SiteApi): Promise<boolean> => {
     if (!(error instanceof ApiError) || error.kind !== 'wipe') return false;
     // a running sync could still write; it fails by itself, and the next ping gets here again
     if (isSyncing(s.id) || erasing.current.has(s.id)) return false;
@@ -108,7 +109,8 @@ export function SyncProvider({ children }: { children: ReactNode }) {
         const engine = new SyncEngine({ siteId: site.id, repo, api });
         // refresh schemas first (cheap) so forms/validation follow server changes
         try {
-          await repo.saveEntities(await api.entities());
+          const fresh = await api.entities();
+          if (fresh) await repo.saveEntities(fresh);
         } catch {
           /* offline: the run below reports it */
         }
@@ -126,7 +128,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
           setReachable(s.aborted === 'offline' ? false : reachable);
           toast(t('sync.failed', { detail: s.message ?? '' }), 'error');
         } else if (s.aborted !== 'busy') {
-          setReachable(true);
+          if (!site.demo) setReachable(true);
           setLastSyncAt(new Date().toISOString());
           warned.current = false;
           if (manual || s.pushed || s.pulled || s.conflicts || s.errors) {
@@ -144,9 +146,9 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   const runRef = useRef(runSync);
   runRef.current = runSync;
 
-  // lightweight connectivity probe
+  // lightweight connectivity probe; the sample shop is always there
   useEffect(() => {
-    if (!site) return;
+    if (!site || site.demo) return;
     let alive = true;
     const ping = async () => {
       if (!navigator.onLine) return setReachable(false);
@@ -197,19 +199,19 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     prev.current = connected;
   }, [online, reachable, settings.autoSync]);
 
-  // auto-sync every N minutes
+  // auto-sync every N minutes; in the sample shop the user presses Sync to see what it does
   useEffect(() => {
-    if (!settings.autoSync || settings.intervalMinutes <= 0) return;
+    if (site?.demo || !settings.autoSync || settings.intervalMinutes <= 0) return;
     const id = setInterval(() => {
       if (navigator.onLine) void runRef.current(false);
     }, settings.intervalMinutes * 60_000);
     return () => clearInterval(id);
-  }, [settings.autoSync, settings.intervalMinutes]);
+  }, [site?.demo, settings.autoSync, settings.intervalMinutes]);
 
   const value = useMemo<SyncCtx>(
     () => ({
       syncing,
-      connected: online && reachable !== false,
+      connected: site?.demo || (online && reachable !== false),
       lastSyncAt,
       settings,
       setSettings,
@@ -217,7 +219,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       api: getApi,
       obeyErase,
     }),
-    [syncing, online, reachable, lastSyncAt, settings, setSettings, runSync, getApi, obeyErase],
+    [site?.demo, syncing, online, reachable, lastSyncAt, settings, setSettings, runSync, getApi, obeyErase],
   );
 
   return (

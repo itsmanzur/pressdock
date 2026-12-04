@@ -23,6 +23,7 @@ import {
 } from '../schema/types';
 import { coerceInput, validateValue } from '../schema/validate';
 import { htmlToText } from '../lib/html';
+import { relationKey, type RelationNames } from '../lib/recordLabel';
 import { EmptyState, StatusBadge } from './ui';
 
 const ROW_H = 44;
@@ -54,18 +55,22 @@ export function cellText(def: FieldDef, v: unknown): string {
   }
 }
 
-const sortValue = (def: FieldDef, v: unknown): number | string => {
-  if (def.type === 'int' || def.type === 'float' || def.type === 'relation' || def.type === 'media') {
+/** Text as the user sees it: the name of a related record when it is on this device, else its id. */
+const shownText = (def: FieldDef, v: unknown, names: RelationNames): string =>
+  (def.type === 'relation' && names.get(relationKey(def.target, v))) || cellText(def, v);
+
+const sortValue = (def: FieldDef, v: unknown, names: RelationNames): number | string => {
+  if (def.type === 'int' || def.type === 'float' || def.type === 'media') {
     const n = Number(v);
     return Number.isFinite(n) ? n : Number.NEGATIVE_INFINITY;
   }
   if (def.type === 'bool') return v === true || v === 1 || v === '1' ? 1 : 0;
-  return cellText(def, v).toLowerCase();
+  return shownText(def, v, names).toLowerCase();
 };
 
-/** What a cell shows; `cellText` stays the plain text used for search, sorting and tooltips. */
-function CellValue({ def, value }: { def: FieldDef; value: unknown }) {
-  const text = cellText(def, value);
+/** What a cell shows; `shownText` is the plain text used for search, sorting and tooltips. */
+function CellValue({ def, value, names }: { def: FieldDef; value: unknown; names: RelationNames }) {
+  const text = shownText(def, value, names);
   if (!text) return null;
   if (def.type === 'bool') return isOn(value) ? <Check size={16} className="text-emerald-600 dark:text-emerald-400" /> : <Minus size={16} className="text-faint" />;
   if (def.type === 'enum') return <span className="badge tone-neutral min-w-0 shrink truncate">{enumLabel(def, value)}</span>;
@@ -76,6 +81,7 @@ function CellValue({ def, value }: { def: FieldDef; value: unknown }) {
 interface Props {
   entity: Entity;
   rows: LocalRecord[];
+  names: RelationNames;
   selected: Set<string>;
   onSelect: (next: Set<string>) => void;
   onOpen: (uuid: string) => void;
@@ -102,7 +108,7 @@ interface EditingCell {
   key: string;
 }
 
-function DataGridInner({ entity, rows, selected, onSelect, onOpen, onInlineEdit, visibility, onVisibility, globalFilter, showFilters, onCount, errors, viewRef }: Props) {
+function DataGridInner({ entity, rows, names, selected, onSelect, onOpen, onInlineEdit, visibility, onVisibility, globalFilter, showFilters, onCount, errors, viewRef }: Props) {
   const { t } = useTranslation();
   const [sorting, setSorting] = useState<SortingState>([]);
   const [colFilters, setColFilters] = useState<ColumnFiltersState>([]);
@@ -125,18 +131,18 @@ function DataGridInner({ entity, rows, selected, onSelect, onOpen, onInlineEdit,
         accessorFn: (r: LocalRecord) => r.data[key],
         size: def.type === 'html' || def.type === 'text' || (i === 0 && def.type === 'string') ? 260 : def.type === 'bool' ? 110 : def.type === 'int' ? 120 : def.type === 'date' || def.type === 'enum' ? 150 : 180,
         sortingFn: (a, b, id) => {
-          const x = sortValue(def, a.getValue(id));
-          const y = sortValue(def, b.getValue(id));
+          const x = sortValue(def, a.getValue(id), names);
+          const y = sortValue(def, b.getValue(id), names);
           return x < y ? -1 : x > y ? 1 : 0;
         },
         filterFn: (row, id, filter: string) => {
           const v = row.getValue(id);
           if (def.type === 'enum' || def.type === 'bool') return filter === '' || String(v ?? '') === filter || (def.type === 'bool' && cellText(def, v) === (filter === 'true' ? '✓' : '–'));
-          return cellText(def, v).toLowerCase().includes(filter.toLowerCase());
+          return shownText(def, v, names).toLowerCase().includes(filter.toLowerCase());
         },
         meta: { def },
       })),
-    [entity.schema],
+    [entity.schema, names],
   );
 
   const table = useReactTable({
@@ -155,7 +161,7 @@ function DataGridInner({ entity, rows, selected, onSelect, onOpen, onInlineEdit,
       if (!needle) return true;
       for (const [key, def] of Object.entries(entity.schema)) {
         const v = row.original.data[key];
-        const text = cellText(def, v);
+        const text = shownText(def, v, names);
         if (text.toLowerCase().includes(needle)) return true;
         if (def.type === 'enum' && text && enumLabel(def, v).toLowerCase().includes(needle)) return true;
       }
@@ -400,7 +406,7 @@ function DataGridInner({ entity, rows, selected, onSelect, onOpen, onInlineEdit,
                     <div
                       key={c.id}
                       className={`flex min-w-0 items-center px-3 ${editable ? 'cursor-text' : ''} ${isNumber(def) ? 'justify-end tabular-nums' : ''} ${ci === 0 ? 'font-medium' : ''} ${deleted ? 'line-through' : def.readonly && ci > 0 ? 'text-muted' : ''}`}
-                      title={def.type === 'bool' ? undefined : cellText(def, v)}
+                      title={def.type === 'bool' ? undefined : shownText(def, v, names)}
                       onDoubleClick={() => {
                         if (editable) {
                           setEditError(null);
@@ -408,7 +414,7 @@ function DataGridInner({ entity, rows, selected, onSelect, onOpen, onInlineEdit,
                         } else onOpen(r.uuid);
                       }}
                     >
-                      <CellValue def={def} value={v} />
+                      <CellValue def={def} value={v} names={names} />
                     </div>
                   );
                 })}

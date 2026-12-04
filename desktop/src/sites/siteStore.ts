@@ -10,6 +10,8 @@ export interface Site {
   createdAt: string;
   wpSiteName?: string;
   lastConnectedAt?: string;
+  /** the sample shop: no server, no password (sites/demo.ts) */
+  demo?: boolean;
 }
 
 const KEY = 'sites';
@@ -44,6 +46,7 @@ export async function removeSite(id: string, strict = false): Promise<void> {
   try {
     const repo = await openRepo(id);
     const entities = await repo.listEntities();
+    await repo.db.execute('DROP TABLE IF EXISTS demo_server');
     await repo.wipe();
     await repo.db.close();
     for (const e of entities) {

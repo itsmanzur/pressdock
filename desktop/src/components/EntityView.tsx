@@ -9,6 +9,7 @@ import DataGrid, { type GridView } from './DataGrid';
 import BulkDialogs, { BulkDeleteDialog } from './BulkDialogs';
 import { exportEntity, type ExportFormat, type ExportKind } from '../io/save';
 import { entityIcon } from '../lib/entityIcon';
+import { relationNames, type RelationNames } from '../lib/recordLabel';
 import { EmptyState, Popover } from './ui';
 
 export default function EntityView({ entityKey }: { entityKey: string }) {
@@ -16,6 +17,7 @@ export default function EntityView({ entityKey }: { entityKey: string }) {
   const { repo, entities, site, navigate, toast } = useApp();
   const entity = entities.find((e) => e.key === entityKey);
   const [rows, setRows] = useState<LocalRecord[]>([]);
+  const [names, setNames] = useState<RelationNames>(new Map());
   const [loading, setLoading] = useState(true);
   const [showDeleted, setShowDeleted] = useState(false);
   const [search, setSearch] = useState('');
@@ -50,6 +52,7 @@ export default function EntityView({ entityKey }: { entityKey: string }) {
 
   const load = useCallback(async () => {
     if (!repo) return;
+    setNames(await relationNames(repo, entityKey));
     setRows(await repo.listRecords(entityKey, showDeleted));
     setErrors(await repo.outboxErrors(entityKey));
     setLoading(false);
@@ -262,6 +265,7 @@ export default function EntityView({ entityKey }: { entityKey: string }) {
           <DataGrid
             entity={entity}
             rows={rows}
+            names={names}
             selected={selected}
             onSelect={setSelected}
             onOpen={(uuid) => navigate({ name: 'form', key: entityKey, uuid })}

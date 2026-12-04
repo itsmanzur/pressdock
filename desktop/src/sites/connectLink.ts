@@ -11,23 +11,31 @@ export interface ConnectLink {
 
 let cached: ConnectLink | null | undefined;
 
-function parse(): ConnectLink | null {
-  if (typeof location === 'undefined' || !location.hash.startsWith('#connect')) return null;
-  const q = new URLSearchParams(location.hash.slice(location.hash.indexOf('?') + 1));
+/** Read a whole link, as copied from the WordPress dashboard, or just its fragment. */
+export function parseConnectLink(text: string): ConnectLink | null {
+  const at = text.indexOf('#connect?');
+  if (at < 0) return null;
+  const q = new URLSearchParams(text.slice(at + '#connect?'.length).trim());
   const url = (q.get('url') ?? '').trim();
   const username = (q.get('user') ?? '').trim();
+  if (!/^https?:\/\/[^\s]+$/i.test(url) || url.length > 300 || username.length > 100) return null;
+  return { url, username };
+}
+
+function fromAddressBar(): ConnectLink | null {
+  if (typeof location === 'undefined' || !location.hash.startsWith('#connect')) return null;
+  const link = parseConnectLink(location.hash);
   try {
     history.replaceState(null, '', location.pathname + location.search);
   } catch {
     /* ignore */
   }
-  if (!/^https?:\/\/[^\s]+$/i.test(url) || url.length > 300 || username.length > 100) return null;
-  return { url, username };
+  return link;
 }
 
 /** The pending link, without consuming it. */
 export function peekConnectLink(): ConnectLink | null {
-  if (cached === undefined) cached = parse();
+  if (cached === undefined) cached = fromAddressBar();
   return cached;
 }
 

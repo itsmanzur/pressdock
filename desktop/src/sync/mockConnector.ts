@@ -26,7 +26,7 @@ export interface MockSchema {
 /**
  * In-memory stand-in for the Pressdock Connector (docs/api-contract.md): revisions, conflicts,
  * idempotent op_ids, tombstones, relation-uuid resolution + ordering, paged pull, undo.
- * Test knobs: failNext / loseResponses / calls.
+ * The sample shop (sites/demo.ts) runs on it too. Test knobs: failNext / loseResponses / calls.
  */
 export class MockConnector implements SyncApi {
   records = new Map<number, ServerRecord>();
@@ -83,6 +83,17 @@ export class MockConnector implements SyncApi {
   }
   private snap(r: ServerRecord): ServerSnapshot {
     return { entity: r.entity, remote_id: r.remote_id, uuid: r.uuid, revision: r.revision, deleted: r.deleted, data: r.deleted ? null : { ...r.data } };
+  }
+
+  // ---- saved state (sample shop); the test knobs are left out
+  protected dump(): string {
+    return JSON.stringify({ records: [...this.records.values()], changes: this.changes, cursor: this.cursor, nextId: this.nextId, ops: [...this.ops], snapshots: this.snapshots });
+  }
+  protected restore(json: string) {
+    const s = JSON.parse(json);
+    this.records = new Map(s.records.map((r: ServerRecord) => [r.remote_id, r]));
+    this.ops = new Map(s.ops);
+    Object.assign(this, { changes: s.changes, cursor: s.cursor, nextId: s.nextId, snapshots: s.snapshots });
   }
 
   // ---- SyncApi

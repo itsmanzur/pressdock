@@ -41,9 +41,15 @@ cd src-tauri; cargo check
 ### Connect to a test WordPress
 
 1. Install and activate the Pressdock Connector (and, for the bundled adapters, Hejazer Kafela).
-2. WordPress → Users → Profile → **Application Passwords** → create one.
-3. In Pressdock: **Add site** → URL, username, Application Password → **Test connection**.
+2. In Pressdock: **Connect a site** → the site address (or the *Connect link* from the plugin's dashboard).
+3. **Create password in WordPress** opens the approval page → approve, copy the password, paste it with the username → **Connect**.
    The Connector requires HTTPS; for local hosts enable *Allow HTTP on local development hosts* in Pressdock → Settings (or set `WP_ENVIRONMENT_TYPE` to `local`).
+
+### Sample shop
+
+The welcome screen (no site saved) also offers a sample shop. `src/sites/demo.ts` runs the in-memory connector the
+engine tests use and keeps its state in the demo site's own database, so editing, sync, conflicts and undo work
+offline and nothing is sent anywhere. It starts with two waiting edits, one of which conflicts on the first sync.
 
 ## Web app (https://app.thereadscope.com/)
 
