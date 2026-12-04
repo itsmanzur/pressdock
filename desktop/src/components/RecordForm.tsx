@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Save, Trash2 } from 'lucide-react';
+import { platform } from '../platform';
 import { useApp } from '../state/app';
 import { validateRecord, type ValidationErrors } from '../schema/validate';
 import { fieldLabel, type LocalRecord, type RecordData } from '../schema/types';
@@ -82,7 +83,7 @@ export default function RecordForm({ entityKey, uuid }: { entityKey: string; uui
 
   async function remove() {
     if (!repo || !uuid) return;
-    if (!window.confirm(t('grid.confirmDelete', { count: 1 }))) return;
+    if (!(await platform.confirm(t('grid.confirmDelete', { count: 1 })))) return;
     await repo.deleteRecords([uuid]);
     toast(t('grid.deleted', { count: 1 }), 'success');
     back();

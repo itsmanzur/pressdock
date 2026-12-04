@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { platform } from '../platform';
 import { useApp } from '../state/app';
 import { useSync } from '../state/sync';
 import type { SyncLogRow } from '../db/repo';
@@ -172,7 +173,7 @@ export function HistoryView() {
   }, [repo, load]);
 
   async function undo(row: SyncLogRow) {
-    if (!repo || !window.confirm(t('history.confirmUndo'))) return;
+    if (!repo || !(await platform.confirm(t('history.confirmUndo')))) return;
     const a = await api();
     if (!a) return;
     try {

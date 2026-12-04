@@ -3,10 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { ExternalLink } from 'lucide-react';
 import { useApp, type Theme } from '../state/app';
 import { platform } from '../platform';
+import { version } from '../../package.json';
 import { useSync } from '../state/sync';
 
 export const SITE_URL = 'https://thereadscope.com/pressdock';
-export const APP_VERSION = '0.1.0';
+export const APP_VERSION = version;
 
 export function AboutView() {
   const { t } = useTranslation();
@@ -43,7 +44,7 @@ export function SettingsView() {
       if (!u) setUpd(t('settings.upToDate'));
       else {
         setUpd(t('settings.updateFound', { v: u.version }));
-        if (window.confirm(t('settings.installUpdate', { v: u.version }))) {
+        if (await platform.confirm(t('settings.installUpdate', { v: u.version }))) {
           await u.downloadAndInstall();
           const { relaunch } = await import('@tauri-apps/plugin-process');
           await relaunch();

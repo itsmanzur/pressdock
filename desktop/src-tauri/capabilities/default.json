@@ -12,6 +12,7 @@
     "opener:default",
     "process:allow-restart",
     "dialog:allow-save",
+    "dialog:allow-message",
     "fs:allow-write-file",
     "updater:default",
     {

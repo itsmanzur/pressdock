@@ -84,7 +84,7 @@ export default function SitesView() {
     const repo = await openRepo(s.id);
     const pending = await repo.pendingCount();
     const msg = pending > 0 ? t('sites.confirmRemovePending', { name: s.name, count: pending }) : t('sites.confirmRemove', { name: s.name });
-    if (!window.confirm(msg)) return;
+    if (!(await platform.confirm(msg))) return;
     await removeSite(s.id);
     await reloadSites();
     toast(t('sites.removed'), 'success');

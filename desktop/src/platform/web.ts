@@ -248,6 +248,7 @@ export const webPlatform: Platform = {
   async openUrl(url) {
     window.open(url, '_blank', 'noopener');
   },
+  confirm: async (message) => window.confirm(message),
   async setWindowTitle(t) {
     document.title = t;
   },

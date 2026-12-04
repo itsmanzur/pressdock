@@ -36,5 +36,10 @@ export interface Platform {
   openUrl(url: string): Promise<void>;
   /** Ask where to save (native dialog in the desktop app, download in the browser) and write the bytes. Returns false if cancelled. */
   saveFile(defaultName: string, bytes: Uint8Array, mime: string): Promise<boolean>;
+  /**
+   * Ask the user to confirm. Always `await` this and never call `window.confirm`: Tauri's dialog plugin
+   * replaces it with an async function, so `if (!window.confirm(…))` never stops anything in the desktop app.
+   */
+  confirm(message: string): Promise<boolean>;
   setWindowTitle(title: string): Promise<void>;
 }
