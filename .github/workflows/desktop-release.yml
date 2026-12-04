@@ -132,15 +132,22 @@ jobs:
     permissions:
       contents: write # drafts are visible only with write access
     steps:
-      - name: Check latest.json
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Fix and check latest.json
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           gh release download "$TAG" --pattern latest.json
+          gh release view "$TAG" --json assets > assets.json
+          node desktop/scripts/release-urls.cjs latest.json assets.json "https://github.com/$GH_REPO/releases/download/$TAG"
           jq '{version, platforms: (.platforms | map_values(.url))}' latest.json
           [ "$(jq -r .version latest.json)" = "${TAG#desktop-v}" ] || { echo "::error::wrong version in latest.json"; exit 1; }
           for p in windows-x86_64 darwin-aarch64 darwin-x86_64 linux-x86_64; do
             jq -e --arg p "$p" '.platforms[$p] | (.url != "") and (.signature != "")' latest.json >/dev/null \
               || { echo "::error::latest.json has no signed $p bundle; re-run that build job"; exit 1; }
           done
+          gh release upload "$TAG" latest.json --clobber
