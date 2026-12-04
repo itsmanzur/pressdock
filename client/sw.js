@@ -1,5 +1,5 @@
 // App shell cache. API calls are never cached: data lives in IndexedDB.
-const CACHE = 'pressdock-shell-v1';
+const CACHE = 'pressdock-shell-v2';
 const SHELL = ['./', './index.html', './app.js', './api.js', './db.js', './store.js', './sync.js', './forms.js', './style.css', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (e) => {

@@ -237,7 +237,7 @@ msgid "Bangla overlay"
 msgstr ""
 
 #: adapters/hejazer-kafela/ReceiptAdapter.php:33
-msgid "Receipt"
+msgid "Receipts"
 msgstr ""
 
 #: adapters/hejazer-kafela/ReceiptAdapter.php:61

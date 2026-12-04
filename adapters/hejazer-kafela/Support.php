@@ -39,6 +39,7 @@ final class Support {
 		'kafela_inquiry:reply_toggled' => true,
 		'kafela_inquiry:deleted'       => true,
 		'kafela_receipt:saved'         => true,
+		'kafela_receipt:deleted'       => true,
 		'kafela_settings:saved'        => true,
 	);
 
@@ -130,7 +131,10 @@ final class Support {
 				'reply_toggled' => 'pothik_inquiry_reply_toggled',
 				'deleted'       => 'pothik_inquiry_deleted',
 			),
-			'kafela_receipt'  => array( 'saved' => 'pothik_receipt_saved' ),
+			'kafela_receipt'  => array(
+				'saved'   => 'pothik_receipt_saved',
+				'deleted' => 'pothik_receipt_deleted',
+			),
 			'kafela_settings' => array( 'saved' => 'pothik_settings_saved' ),
 		);
 		if ( isset( $hooks[ $entity ][ $event ] ) ) {

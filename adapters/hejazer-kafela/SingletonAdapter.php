@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Receipt and settings: object id is always 1. The option holds the whole record.
+ * Settings: object id is always 1. The option holds the whole record.
  */
 abstract class SingletonAdapter implements EntityAdapter, EnumerableAdapter {
 
@@ -47,7 +47,7 @@ abstract class SingletonAdapter implements EntityAdapter, EnumerableAdapter {
 	}
 
 	/**
-	 * Kafela access area (receipt, settings).
+	 * Kafela access area (settings).
 	 *
 	 * @return string
 	 */

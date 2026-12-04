@@ -7,7 +7,7 @@ import { listRecords, saveRecord, deleteRecord, labelOf, statusOf, effective, pe
 const app = document.getElementById('app');
 // Replace the page content; accepts nested arrays and skips empty values.
 const show = (...nodes) => app.replaceChildren(...nodes.flat(Infinity).filter((n) => n != null && n !== false));
-const SINGLETONS = new Set(['kafela_receipt', 'kafela_settings']);
+const SINGLETONS = new Set(['kafela_settings']);
 const st = { api: null, meta: null, tab: null, search: '', busy: '', msg: null };
 
 const readCfg = () => { try { return JSON.parse(localStorage.getItem('pdock_cfg')); } catch (e) { return null; } };

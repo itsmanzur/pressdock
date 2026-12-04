@@ -24,6 +24,7 @@ function pdock_uninstall_site() {
 	wp_clear_scheduled_hook( 'pdock_daily_prune' );
 	Pressdock\Installer::drop_all();
 	delete_option( 'pdock_baseline' );
+	delete_option( 'pdock_kafela_receipt_table' );
 }
 
 if ( is_multisite() ) {

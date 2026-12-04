@@ -24,5 +24,5 @@ Open it, enter the site address, a WordPress username and an **Application Passw
 ## Notes
 
 - The Application Password is kept in `localStorage` on this device. Sign out wipes it and the local data.
-- Singleton entities (`kafela_receipt`, `kafela_settings`) hide the "new" button once a record exists.
+- Singleton entities (`kafela_settings`) hide the "new" button once a record exists.
 - Not covered yet: media upload UI (media fields take an attachment id), push notifications, multi-site.

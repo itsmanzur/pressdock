@@ -6,7 +6,7 @@ Bundled Pressdock adapters for **Hejazer Kafela** (`POTHIK_VERSION`, namespace `
 |---|---|---|---|---|
 | `kafela_package` | Umrah/Hajj packages | `wp_options` row `pothik_packages` (list of arrays) | integer from a map (`pdock_kafela_package_ids`), never reused | implements the contract directly (option storage fits neither base class) |
 | `kafela_inquiry` | Inquiries / leads | table `{prefix}pothik_inquiries` | table `id` | `AbstractTableAdapter` |
-| `kafela_receipt` | The single receipt slip | `wp_options` row `pothik_receipt` | always `1` | `SingletonAdapter` |
+| `kafela_receipt` | Payment receipts | table `{prefix}pothik_receipts` | table `id` | `AbstractTableAdapter` |
 | `kafela_settings` | Agency profile + behaviour | `wp_options` row `pothik_settings` | always `1` | `SingletonAdapter` |
 
 | `kafela_ledger` (Pro, **read only**) | What each pilgrim owes in a group | table `{prefix}pothik_ledger` (string key) | integer from a map (`pdock_kafela_ledger_ids`) | contract directly |
@@ -19,10 +19,10 @@ The two Pro entities register only while **Hejazer Kafela Pro** is active too (`
 * **Readonly = computed or system-owned.** Writing one returns `error` `pdock_readonly_field` with `error.field`; nothing is written. Sending the unchanged current value back on update is tolerated.
 * **Permissions** use Kafela's own `Access::can( area, 'view'|'edit' )` (area `packages`, `inquiries`, `receipt`, `settings`), so roles granted through the `pothik_can` filter work. `read` maps to `view`; `create`/`update`/`delete` map to `edit`. Fallback `manage_options`.
 * **No e-mail during sync.** (1) The adapters never call Kafela's public form handler, the only place that mails (`InquiryStore::send_notification_email`, private). (2) `pothik_notify_email` returns `false` and `pre_wp_mail` short-circuits while `Context::is_syncing()`, so even an add-on that mails from a re-fired hook cannot send. Mail outside a sync request is untouched.
-* **Kafela hooks re-fired for sync writes** (so Pro's activity log and lead cleanup keep working): `pothik_package_created|saved|deleted`, `pothik_inquiry_reply_toggled|deleted`, `pothik_receipt_saved`, `pothik_settings_saved`. **Not** fired by default: `pothik_inquiry_created` (add-ons use it as "a visitor just submitted the form"). Per-event switch: `apply_filters( 'pdock_kafela_fire_hooks', bool $fire, string $entity, string $event )`.
-* **Changes made in Kafela's own screens** are tracked through those same hooks (`register_hooks()`): package create/save/status/delete, inquiry created/reply/delete, bulk reply/delete (ids are read from `$_POST` at `admin_post_pothik_bulk_inquiries` priority 1 because the bulk hook carries none), receipt save, settings save, demo data loaded/removed (tombstones for rows that vanished).
+* **Kafela hooks re-fired for sync writes** (so Pro's activity log and lead cleanup keep working): `pothik_package_created|saved|deleted`, `pothik_inquiry_reply_toggled|deleted`, `pothik_receipt_saved|deleted`, `pothik_settings_saved`. **Not** fired by default: `pothik_inquiry_created` (add-ons use it as "a visitor just submitted the form"). Per-event switch: `apply_filters( 'pdock_kafela_fire_hooks', bool $fire, string $entity, string $event )`.
+* **Changes made in Kafela's own screens** are tracked through those same hooks (`register_hooks()`): package create/save/status/delete, inquiry created/reply/delete, bulk reply/delete (ids are read from `$_POST` at `admin_post_pothik_bulk_inquiries` priority 1 because the bulk hook carries none), receipt save/delete, settings save, demo data loaded/removed (tombstones for rows that vanished).
 * **First pull** lists records Kafela already holds (`EnumerableAdapter`).
-* **Undo** restores deleted packages (same position, same id), inquiries (same table id and uuid) and receipts in place.
+* **Undo** restores deleted packages (same position, same id), inquiries (same table id and uuid) and receipts (same table id).
 * **Filter `pdock_kafela_adapter_args( array $args, string $entity )`**: `label`, `group`, `enabled` (set `false` to skip a bundled adapter, so Kafela can ship its own under the same key), `can` (optional `callable( $action ): bool` replacing the permission check). Kafela can later register the same classes itself and turn the bundled copy off with this filter.
 
 ---
@@ -80,17 +80,27 @@ Created through `InquiryRepository::insert()`, deleted through `InquiryRepositor
 
 ## `kafela_receipt`
 
-One record, id `1`. Same sanitizers as `ReceiptStore::handle_save()`; `demo` forced `false` on every write. **Create** when a receipt exists → `conflict` `reason: unique` with the existing record. **Delete** removes the option. There is no receipt number or counter in the free plugin.
+Created and updated through `ReceiptStore::insert()` / `update()`, with the limits of `ReceiptStore::handle_save()`; `demo` forced `false` on every write. **Delete** removes the row and fires `pothik_receipt_deleted`, like Kafela's own delete button. There is no receipt number, counter or unique field in the free plugin.
 
-| Schema field | Type | Storage key | Rule |
+| Schema field | Type | Column | Rule |
 |---|---|---|---|
 | `name` | string | `name` | 80 |
-| `amount` | string of digits | `amount` | `^\d{1,15}$`. `"40,000"` is **rejected** (Kafela's `absint` would store 40). A JSON number is accepted and stored as its digit string. |
+| `amount` | string of digits | `amount` | `^\d{1,15}$`. `"40,000"` is **rejected** (Kafela's `absint` would store 40). A JSON number is accepted. Always read back as a digit string, like `ReceiptStore` does. |
 | `channel` | enum `bkash`\|`nagad`\|`rocket`\|`bank`\|`cash` | `channel` | Bangla labels accepted |
 | `trx` | string | `trx` | 40 |
-| `date` | string | `date` | 20, format not checked (as in Kafela; the admin screen writes `Y-m-d`) |
+| `date` | string | `pay_date` | 20, format not checked (as in Kafela; the admin screen writes `Y-m-d`) |
 | `note` | text | `note` | 240 |
+| `created_gmt` | datetime, **readonly** | `created_gmt` | UTC, set when the row is inserted |
 | `demo` | bool, **readonly** | `demo` | |
+
+**Kafela without the table** (versions that kept one receipt in the option `pothik_receipt`): `kafela_receipt` is not registered; the other entities work as usual. It appears once Kafela is updated.
+
+**Moving from the single receipt** (`ReceiptAdapter::adopt_table()`, once per site, flag option `pdock_kafela_receipt_table`). Earlier Pressdock versions synced the option as object id `1`, even after Kafela had moved to the table:
+
+* A receipt still in `pothik_receipt` becomes a table row and the option is removed. It keeps id `1` when devices know it by that id and the table has no row `1`; otherwise it gets the next id. If the insert fails, the option stays and the move is tried again.
+* Record `1` gets a new revision (or a tombstone when there is no row `1`), so an offline edit based on the old one is a conflict, not an overwrite.
+* Undo snapshots of `kafela_receipt` are dropped: they describe the single receipt and could change a different row.
+* The baseline runs again, so the next pull lists every existing receipt.
 
 ## `kafela_settings`
 

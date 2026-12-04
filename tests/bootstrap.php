@@ -41,6 +41,9 @@ tests_add_filter(
 		if ( class_exists( '\Pothik\InquiryRepository' ) ) {
 			\Pothik\InquiryRepository::init_table();
 		}
+		if ( method_exists( '\Pothik\ReceiptStore', 'init_table' ) ) {
+			\Pothik\ReceiptStore::init_table();
+		}
 		if ( class_exists( '\PothikPro\Schema' ) ) {
 			\PothikPro\Schema::install();
 		}

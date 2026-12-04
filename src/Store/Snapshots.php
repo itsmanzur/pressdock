@@ -74,6 +74,17 @@ final class Snapshots {
 	}
 
 	/**
+	 * Remove every snapshot of an entity (its object ids no longer mean the same records).
+	 *
+	 * @param string $entity Entity key.
+	 * @return void
+	 */
+	public static function remove_entity( $entity ) {
+		global $wpdb;
+		$wpdb->delete( Installer::table( 'snapshots' ), array( 'entity' => $entity ), array( '%s' ) );
+	}
+
+	/**
 	 * Delete snapshots older than N days.
 	 *
 	 * @param int $days Age in days.
