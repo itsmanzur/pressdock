@@ -60,6 +60,8 @@
     "accessible": "{{count}} data types available to this user",
     "noPassword": "No Application Password is available. Enter it and try again.",
     "saved": "Site saved",
+    "erasedTitle": "Data erased",
+    "erased": "An administrator of the site removed this device, so its local data and saved password were erased: {{names}}. Files you exported are not affected.",
     "removed": "Site removed",
     "confirmRemove": "Remove “{{name}}” and delete its local data? Its Application Password is removed from the keychain.",
     "confirmRemovePending": "“{{name}}” has {{count}} pending change(s) that were never synced. Removing it deletes them permanently. Continue?",
@@ -74,6 +76,7 @@
       "insecure": "The Connector requires HTTPS. Use an https:// address (or enable HTTP for local development hosts in Tools → Pressdock).",
       "timeout": "The site did not answer in time.",
       "network": "Could not reach the site: {{detail}}. Check the address and your connection. For a site on this computer or your local network, the browser may block the web app until you allow local network access (or use the desktop app).",
+      "wipe": "An administrator removed this device from the site. Create a new Application Password to connect again.",
       "networkDesktop": "Could not reach the site: {{detail}}. Check the address and your connection. If the address starts with https://, the site's certificate must be trusted by this computer.",
       "http": "The site returned an error: {{detail}}"
     },

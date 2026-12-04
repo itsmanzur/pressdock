@@ -142,6 +142,8 @@
 .pdock-pill--ok { background: var(--pd-ok-50); color: var(--pd-ok); }
 .pdock-pill--warn { background: var(--pd-warn-50); color: var(--pd-warn); }
 .pdock-pill--bad { background: var(--pd-bad-50); color: var(--pd-bad); }
+.pdock .button.pdock-danger { color: var(--pd-bad); border-color: var(--pd-bad); }
+.pdock-inline { display: inline-block; margin: 2px 0 2px 4px; }
 .pdock-pill--brand { background: var(--pd-brand-50); color: var(--pd-brand-600); }
 .pdock-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 

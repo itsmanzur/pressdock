@@ -36,12 +36,23 @@ export async function saveSite(site: Site, password?: string): Promise<void> {
 
 export const getPassword = (id: string) => platform.secrets.get(account(id));
 
-export async function removeSite(id: string): Promise<void> {
+/**
+ * Delete a site: its data, its password and its entry. With `strict` (remote erase) a failure to delete the
+ * data is thrown and the rest is kept, so the caller can try again instead of reporting a false success.
+ */
+export async function removeSite(id: string, strict = false): Promise<void> {
   try {
     const repo = await openRepo(id);
+    const entities = await repo.listEntities();
     await repo.wipe();
     await repo.db.close();
-  } catch {
+    for (const e of entities) {
+      await platform.kv.delete(`cols:${id}:${e.key}`);
+      await platform.kv.delete(`imptpl:${id}:${e.key}`);
+    }
+  } catch (e) {
+    repoCache.delete(id);
+    if (strict) throw e;
     /* database may be missing; nothing to wipe */
   }
   await platform.secrets.delete(account(id));

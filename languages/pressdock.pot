@@ -7,7 +7,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-24 13:36+00:00\n"
+"POT-Creation-Date: 2026-12-04 14:09+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "X-Domain: pressdock\n"
@@ -28,7 +28,7 @@ msgstr ""
 msgid "Content"
 msgstr ""
 
-#: adapters/core/PostAdapter.php:67 adapters/hejazer-kafela/InquiryAdapter.php:200 adapters/hejazer-kafela/pro/DepartureAdapter.php:88 src/Adapters/GenericPostAdapter.php:131 src/Admin/SettingsPage.php:1034
+#: adapters/core/PostAdapter.php:67 adapters/hejazer-kafela/InquiryAdapter.php:200 adapters/hejazer-kafela/pro/DepartureAdapter.php:88 src/Adapters/GenericPostAdapter.php:131 src/Admin/SettingsPage.php:1148
 msgid "Status"
 msgstr ""
 
@@ -584,534 +584,605 @@ msgstr ""
 msgid "Featured image"
 msgstr ""
 
-#: src/Admin/Devices.php:34
+#: src/Admin/Devices.php:44
 msgid "Browser session"
 msgstr ""
 
-#: src/Admin/Devices.php:41
+#: src/Admin/Devices.php:51
 msgid "Application Password"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:69 src/Admin/SettingsPage.php:70 src/Admin/SettingsPage.php:85
-msgid "Pressdock"
+#: src/Admin/Devices.php:149
+msgid "This device has no access to remove."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:79 src/Admin/SettingsPage.php:144 src/Admin/SettingsPage.php:442
-msgid "Dashboard"
-msgstr ""
-
-#: src/Admin/SettingsPage.php:80 src/Admin/SettingsPage.php:443 src/Admin/SettingsPage.php:528 src/Admin/SettingsPage.php:787
-msgid "Data sources"
-msgstr ""
-
-#: src/Admin/SettingsPage.php:81 src/Admin/SettingsPage.php:444
-msgid "Devices & activity"
-msgstr ""
-
-#: src/Admin/SettingsPage.php:82 src/Admin/SettingsPage.php:145 src/Admin/SettingsPage.php:445
-msgid "Settings"
-msgstr ""
-
-#: src/Admin/SettingsPage.php:188
+#: src/Admin/Devices.php:152 src/Admin/Devices.php:192 src/Admin/SettingsPage.php:190 src/Admin/SettingsPage.php:220
 msgid "You do not have permission to do this."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:266
+#: src/Admin/Devices.php:189
+msgid "The device already received the erase order."
+msgstr ""
+
+#: src/Admin/Devices.php:257
+msgid "An administrator removed this device and asked it to erase its local copy of the data."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:71 src/Admin/SettingsPage.php:72 src/Admin/SettingsPage.php:87
+msgid "Pressdock"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:81 src/Admin/SettingsPage.php:146 src/Admin/SettingsPage.php:491
+msgid "Dashboard"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:82 src/Admin/SettingsPage.php:492 src/Admin/SettingsPage.php:577 src/Admin/SettingsPage.php:836
+msgid "Data sources"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:83 src/Admin/SettingsPage.php:493
+msgid "Devices & activity"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:84 src/Admin/SettingsPage.php:147 src/Admin/SettingsPage.php:494
+msgid "Settings"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:301
 msgid "Other"
 msgstr ""
 
 #. translators: %s: human time difference, e.g. "5 mins".
-#: src/Admin/SettingsPage.php:349
+#: src/Admin/SettingsPage.php:384
 msgid "%s ago"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:377
+#: src/Admin/SettingsPage.php:412
 msgid "Pressdock Connector"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:378
+#: src/Admin/SettingsPage.php:413
 msgid "Work on your WordPress plugin data offline in the Pressdock app — then sync it back safely."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:383
+#: src/Admin/SettingsPage.php:418
 msgid "Ready to connect"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:383
+#: src/Admin/SettingsPage.php:418
 msgid "Needs attention"
 msgstr ""
 
 #. translators: %s: plugin version.
-#: src/Admin/SettingsPage.php:388
+#: src/Admin/SettingsPage.php:423
 msgid "v%s"
 msgstr ""
 
 #. translators: %s: API version.
-#: src/Admin/SettingsPage.php:394
+#: src/Admin/SettingsPage.php:429
 msgid "API %s"
 msgstr ""
 
 #. translators: 1: restored count, 2: failed count.
-#: src/Admin/SettingsPage.php:420
+#: src/Admin/SettingsPage.php:455
 msgid "Undo finished: %1$d restored, %2$d failed."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:428
+#: src/Admin/SettingsPage.php:463
+msgid "Access removed. The device can no longer read or change data on this site."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:464
+msgid "Access removed. The app erases its local data the next time it is opened with an internet connection."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:465
+msgid "Erase cancelled. The device still has no access."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:466
+msgid "The device was not changed. It may have been removed already, or the erase order was already received."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:477
 msgid "Settings saved."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:447
+#: src/Admin/SettingsPage.php:496
 msgid "Pressdock sections"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:495
+#: src/Admin/SettingsPage.php:544
 msgid "Copy"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:496
+#: src/Admin/SettingsPage.php:545
 msgid "Copied"
 msgstr ""
 
 #. translators: 1: entity types, 2: plugins.
-#: src/Admin/SettingsPage.php:531
+#: src/Admin/SettingsPage.php:580
 msgid "%1$d entity type from %2$d plugin"
 msgid_plural "%1$d entity types from %2$d plugins"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/SettingsPage.php:535
+#: src/Admin/SettingsPage.php:584
 msgid "Devices"
 msgstr ""
 
 #. translators: %d: devices active in the last 7 days.
-#: src/Admin/SettingsPage.php:538
+#: src/Admin/SettingsPage.php:587
 msgid "%d active in the last 7 days"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:542
+#: src/Admin/SettingsPage.php:591
 msgid "Syncs (7 days)"
 msgstr ""
 
 #. translators: %d: applied changes.
-#: src/Admin/SettingsPage.php:545
+#: src/Admin/SettingsPage.php:594
 msgid "%d change applied"
 msgid_plural "%d changes applied"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/SettingsPage.php:549
+#: src/Admin/SettingsPage.php:598
 msgid "Conflicts (7 days)"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:551
+#: src/Admin/SettingsPage.php:600
 msgid "Resolved in the app, nothing overwritten"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:551
+#: src/Admin/SettingsPage.php:600
 msgid "No edits collided"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:561
+#: src/Admin/SettingsPage.php:610
 msgid "Connect a device"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:566
+#: src/Admin/SettingsPage.php:615
 msgid "Create an Application Password"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:567
+#: src/Admin/SettingsPage.php:616
 msgid "In your profile, name it after the device (e.g. \"Office laptop\"). Each device gets its own, so you can revoke one without touching the others."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:569
+#: src/Admin/SettingsPage.php:618
 msgid "Create Application Password"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:573
+#: src/Admin/SettingsPage.php:622
 msgid "Open the Pressdock app"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:574
+#: src/Admin/SettingsPage.php:623
 msgid "The web app runs in any modern browser and can be installed like an app. This button fills in your site address and username for you; only the Application Password is left to paste."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:576
+#: src/Admin/SettingsPage.php:625
 msgid "Open web app"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:580
+#: src/Admin/SettingsPage.php:629
 msgid "Paste the Application Password and save"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:581
+#: src/Admin/SettingsPage.php:630
 msgid "Adding the site by hand (for example in the desktop app)? Use these values together with the Application Password."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:583
+#: src/Admin/SettingsPage.php:632
 msgid "Site URL"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:584
+#: src/Admin/SettingsPage.php:633
 msgid "Username"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:594
+#: src/Admin/SettingsPage.php:643
 msgid "Connected plugins"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:595
+#: src/Admin/SettingsPage.php:644
 msgid "Manage"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:599
+#: src/Admin/SettingsPage.php:648
 msgid "No plugin data is available yet. Activate a supported plugin or register an adapter."
 msgstr ""
 
 #. translators: 1: enabled count, 2: total count.
-#: src/Admin/SettingsPage.php:613 src/Admin/SettingsPage.php:811
+#: src/Admin/SettingsPage.php:662 src/Admin/SettingsPage.php:860
 msgid "%1$d of %2$d syncing"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:654
+#: src/Admin/SettingsPage.php:703
 msgid "Secure connection (HTTPS)"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:654
+#: src/Admin/SettingsPage.php:703
 msgid "Passwords and data travel encrypted."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:656
+#: src/Admin/SettingsPage.php:705
 msgid "Local HTTP allowed"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:656
+#: src/Admin/SettingsPage.php:705
 msgid "Fine for a local test site. Use HTTPS on a live site."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:658
+#: src/Admin/SettingsPage.php:707
 msgid "HTTPS required"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:658
+#: src/Admin/SettingsPage.php:707
 msgid "The API refuses plain-HTTP connections. Enable HTTPS, or allow local HTTP in Settings on a development site."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:662
+#: src/Admin/SettingsPage.php:711
 msgid "Application Passwords available"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:662
+#: src/Admin/SettingsPage.php:711
 msgid "Devices sign in without your main password."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:663
+#: src/Admin/SettingsPage.php:712
 msgid "Application Passwords unavailable"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:663
+#: src/Admin/SettingsPage.php:712
 msgid "They are turned off on this site (often by a security plugin or because HTTPS is missing)."
 msgstr ""
 
 #. translators: %d: number of entity types.
-#: src/Admin/SettingsPage.php:669
+#: src/Admin/SettingsPage.php:718
 msgid "%d data source enabled"
 msgid_plural "%d data sources enabled"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/SettingsPage.php:670
+#: src/Admin/SettingsPage.php:719
 msgid "WordPress capabilities are still checked on every request."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:672
+#: src/Admin/SettingsPage.php:721
 msgid "No data source enabled"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:672
+#: src/Admin/SettingsPage.php:721
 msgid "Enable at least one in Data sources."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:683
+#: src/Admin/SettingsPage.php:732
 msgid "Connection health"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:694
+#: src/Admin/SettingsPage.php:743
 msgid "API endpoint"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:712
+#: src/Admin/SettingsPage.php:761
 msgid "Recent syncs"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:713
+#: src/Admin/SettingsPage.php:762
 msgid "View all"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:716
+#: src/Admin/SettingsPage.php:765
 msgid "No sync yet. Changes made in the app show up here."
 msgstr ""
 
 #. translators: %d: number of changes.
-#: src/Admin/SettingsPage.php:730
+#: src/Admin/SettingsPage.php:779
 msgid "%d change"
 msgid_plural "%d changes"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of conflicts.
-#: src/Admin/SettingsPage.php:736
+#: src/Admin/SettingsPage.php:785
 msgid "%d conflict"
 msgid_plural "%d conflicts"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/SettingsPage.php:761
+#: src/Admin/SettingsPage.php:810
 msgid "Connect any plugin"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:764
+#: src/Admin/SettingsPage.php:813
 msgid "Pressdock is universal: any plugin can expose its data with a small adapter that describes fields and maps reads and writes. Custom post types and custom tables have ready-made base classes."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:790
+#: src/Admin/SettingsPage.php:839
 msgid "Choose which data the Pressdock app can see. Switching a source off hides it from every device; WordPress capabilities still decide what each user may read or change."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:793
+#: src/Admin/SettingsPage.php:842
 msgid "No entities are registered."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:798 src/Admin/SettingsPage.php:897
+#: src/Admin/SettingsPage.php:847 src/Admin/SettingsPage.php:946
 msgid "Sync"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:799
+#: src/Admin/SettingsPage.php:848
 msgid "Data"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:800
+#: src/Admin/SettingsPage.php:849
 msgid "Key"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:801 src/Admin/SettingsPage.php:900
+#: src/Admin/SettingsPage.php:850 src/Admin/SettingsPage.php:949
 msgid "Fields"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:802
+#: src/Admin/SettingsPage.php:851
 msgid "You can"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:836
+#: src/Admin/SettingsPage.php:885
 msgid "no access"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:851
+#: src/Admin/SettingsPage.php:900
 msgid "Save data sources"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:870
+#: src/Admin/SettingsPage.php:919
 msgid "— do not sync —"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:871
+#: src/Admin/SettingsPage.php:920
 msgid "Text (one line)"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:872
+#: src/Admin/SettingsPage.php:921
 msgid "Text (multi-line)"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:873
+#: src/Admin/SettingsPage.php:922
 msgid "HTML"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:874
+#: src/Admin/SettingsPage.php:923
 msgid "Whole number"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:875
+#: src/Admin/SettingsPage.php:924
 msgid "Number"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:876
+#: src/Admin/SettingsPage.php:925
 msgid "Yes / no"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:877
+#: src/Admin/SettingsPage.php:926
 msgid "Date (YYYY-MM-DD)"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:886
+#: src/Admin/SettingsPage.php:935
 msgid "Add any post type"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:889
+#: src/Admin/SettingsPage.php:938
 msgid "Sync a post type from any plugin or theme without code. Title, content, excerpt, status, slug, featured image and taxonomies are included automatically when the post type supports them. Choose extra custom fields below and how they should be edited."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:892
+#: src/Admin/SettingsPage.php:941
 msgid "No other post types found on this site."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:898
+#: src/Admin/SettingsPage.php:947
 msgid "Post type"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:899
+#: src/Admin/SettingsPage.php:948
 msgid "Items"
 msgstr ""
 
 #. translators: 1: chosen custom fields, 2: available custom fields.
-#: src/Admin/SettingsPage.php:950
+#: src/Admin/SettingsPage.php:999
 msgid "Custom fields: %1$d of %2$d selected"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:974
+#: src/Admin/SettingsPage.php:1023
 msgid "✓ marks the suggested type. Fields that store lists or objects (serialized data) are hidden so they cannot be damaged."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:985
+#: src/Admin/SettingsPage.php:1034
 msgid "Save post types"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:986
+#: src/Admin/SettingsPage.php:1035
 msgid "New post types appear in the app after its next sync. Each user still needs the normal WordPress permissions for that post type."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:1001
+#: src/Admin/SettingsPage.php:1050
 msgid "view"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:1002
+#: src/Admin/SettingsPage.php:1051
 msgid "add"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:1003
+#: src/Admin/SettingsPage.php:1052
 msgid "edit"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:1004
+#: src/Admin/SettingsPage.php:1053
 msgid "delete"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:1021
-msgid "Connected devices"
+#: src/Admin/SettingsPage.php:1068
+msgid "Access removed"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:1022
-msgid "Manage Application Passwords"
+#: src/Admin/SettingsPage.php:1070
+msgid "Waiting to erase"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:1025
-msgid "No device has connected yet."
+#: src/Admin/SettingsPage.php:1072
+msgid "Erase order received"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:1030
-msgid "Device"
+#: src/Admin/SettingsPage.php:1074
+msgid "Erased"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:1031 src/Admin/SettingsPage.php:1084
-msgid "User"
-msgstr ""
-
-#: src/Admin/SettingsPage.php:1032
-msgid "Last download"
-msgstr ""
-
-#: src/Admin/SettingsPage.php:1033
-msgid "Last upload"
-msgstr ""
-
-#: src/Admin/SettingsPage.php:1049
+#: src/Admin/SettingsPage.php:1076
 msgid "Active"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:1049
+#: src/Admin/SettingsPage.php:1076
 msgid "Idle"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:1062
+#: src/Admin/SettingsPage.php:1091
+msgid "Remove access"
+msgstr ""
+
+#. translators: %s: device name.
+#: src/Admin/SettingsPage.php:1093
+msgid "Remove access for \"%s\"? It can no longer sync. Data already downloaded stays on the device."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:1096
+msgid "Remove & erase"
+msgstr ""
+
+#. translators: %s: device name.
+#: src/Admin/SettingsPage.php:1098
+msgid "Remove access for \"%s\" and erase its local data? Changes it has not uploaded yet are lost. The erase happens when the app is next opened online."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:1102
+msgid "Cancel erase"
+msgstr ""
+
+#. translators: %s: device name.
+#: src/Admin/SettingsPage.php:1104
+msgid "Keep the local data on \"%s\"? Its access stays removed."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:1135
+msgid "Connected devices"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:1136
+msgid "Manage Application Passwords"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:1139
+msgid "No device has connected yet."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:1144
+msgid "Device"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:1145 src/Admin/SettingsPage.php:1202
+msgid "User"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:1146
+msgid "Last download"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:1147
+msgid "Last upload"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:1180
 msgid "Sync history"
 msgstr ""
 
 #. translators: %d: days snapshots are kept.
-#: src/Admin/SettingsPage.php:1070
+#: src/Admin/SettingsPage.php:1188
 msgid "Each upload from a device is one batch. \"Undo\" restores every record the batch changed, using snapshots kept for %d days."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:1078
+#: src/Admin/SettingsPage.php:1196
 msgid "No sync activity yet."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:1083
+#: src/Admin/SettingsPage.php:1201
 msgid "When"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:1085
+#: src/Admin/SettingsPage.php:1203
 msgid "Changes"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:1086
+#: src/Admin/SettingsPage.php:1204
 msgid "Applied"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:1087
+#: src/Admin/SettingsPage.php:1205
 msgid "Conflicts"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:1088
+#: src/Admin/SettingsPage.php:1206
 msgid "Batch"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:1109
+#: src/Admin/SettingsPage.php:1227
 msgid "Restore every record this batch changed?"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:1113
+#: src/Admin/SettingsPage.php:1231
 msgid "Undo"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:1146
+#: src/Admin/SettingsPage.php:1264
 msgid "Connection"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:1150
+#: src/Admin/SettingsPage.php:1268
 msgid "Allow HTTP on local development hosts"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:1151
+#: src/Admin/SettingsPage.php:1269
 msgid "Only for localhost, 127.0.0.1, *.local, *.test and *.localhost. Live sites always need HTTPS."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:1153
+#: src/Admin/SettingsPage.php:1271
 msgid "This site is not a local host — the option has no effect here."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:1166
+#: src/Admin/SettingsPage.php:1284
 msgid "Safety & storage"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:1170
+#: src/Admin/SettingsPage.php:1288
 msgid "Keep undo snapshots for"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:1171
+#: src/Admin/SettingsPage.php:1289
 msgid "How long a sync batch can be undone. Older snapshots are removed daily."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:1175
+#: src/Admin/SettingsPage.php:1293
 msgid "days"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:1180
+#: src/Admin/SettingsPage.php:1298
 msgid "Delete data on uninstall"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:1181
+#: src/Admin/SettingsPage.php:1299
 msgid "Removes all Pressdock tables and settings when the plugin is deleted. Your plugin data itself is never touched."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:1189
+#: src/Admin/SettingsPage.php:1307
 msgid "Save settings"
 msgstr ""
 

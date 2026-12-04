@@ -37,6 +37,7 @@ Namespace: `pressdock/v1` · API version: `1.0` · Base URL: `https://<site>/wp-
 | Status | Code | When |
 |---|---|---|
 | 401 | `pdock_not_authenticated` | no valid credentials |
+| 401 | `pdock_device_wipe` | this Application Password was removed with *Remove & erase*; see below |
 | 403 | `pdock_insecure_transport` | not HTTPS and no exception applies |
 | 403 | `pdock_forbidden` | missing capability (route-level) |
 | 404 | `pdock_unknown_entity` | unknown or disabled entity |
@@ -45,6 +46,13 @@ Namespace: `pressdock/v1` · API version: `1.0` · Base URL: `https://<site>/wp-
 | 404 | `pdock_not_found`, `pdock_nothing_to_undo` | media id / batch not found |
 
 Per-operation errors in `/push` are **not** HTTP errors; see §5.
+
+**Removed devices.** An administrator can remove a device under Pressdock → Devices & activity. This deletes its Application Password, so every request fails with 401. After *Remove & erase*, requests that still use the deleted password get `pdock_device_wipe` on every route of this namespace. On that code, and on no other 401, the client must:
+
+1. delete all local data of that site (including changes not pushed yet) and the stored password;
+2. when that succeeded, call `GET /handshake?erased=1` once with the same credentials. The answer is `pdock_device_wipe` again; the server records that the app reported the erase.
+
+The deleted password never signs anyone in: only its hash is kept, to recognise the device. A client that is never opened online cannot receive the order.
 
 ---
 
@@ -400,4 +408,4 @@ Errors: `404 pdock_not_found`, `403 pdock_forbidden`.
 | `{prefix}pdock_ops` | idempotency log (`op_id` PK), also records batch id, entity, status |
 | `{prefix}pdock_snapshots` | pre-change snapshots for undo |
 
-Options: `pdock_settings`, `pdock_db_version`, `pdock_devices`, `pdock_baseline` (all autoload off).
+Options: `pdock_settings`, `pdock_db_version`, `pdock_devices`, `pdock_wipes` (erase orders of removed devices), `pdock_baseline` (all autoload off).

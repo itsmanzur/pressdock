@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, CheckCircle2, Globe, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { useApp } from '../state/app';
+import { useSync } from '../state/sync';
 import { ApiError, PressdockApi, normalizeSiteUrl, type Handshake } from '../api/client';
 import { getPassword, openRepo, removeSite, saveSite, type Site } from '../sites/siteStore';
 import { platform } from '../platform';
@@ -18,6 +19,8 @@ function errorMessage(e: unknown, t: (k: string, o?: Record<string, unknown>) =>
         return { text: t('sites.err.notInstalled'), install: true };
       case 'auth':
         return { text: t('sites.err.auth') };
+      case 'wipe':
+        return { text: t('sites.err.wipe') };
       case 'forbidden':
         return { text: t('sites.err.forbidden') };
       case 'insecure':
@@ -41,6 +44,7 @@ interface TestResult {
 export default function SitesView() {
   const { t } = useTranslation();
   const { sites, site: current, selectSite, reloadSites, reloadMeta, online, toast } = useApp();
+  const { obeyErase } = useSync();
   const [editing, setEditing] = useState<Site | 'new' | null>(null);
   const [prefill, setPrefill] = useState<ConnectLink | null>(null);
 
@@ -64,10 +68,11 @@ export default function SitesView() {
   }, [sites.length]);
 
   async function refreshSchema(s: Site) {
+    let api: PressdockApi | null = null;
     try {
       const pw = await getPassword(s.id);
       if (!pw) throw new Error(t('sites.noPassword'));
-      const api = new PressdockApi({ url: s.url, username: s.username, password: pw });
+      api = new PressdockApi({ url: s.url, username: s.username, password: pw });
       const [hs, ents] = await Promise.all([api.handshake(), api.entities()]);
       const repo = await openRepo(s.id);
       await repo.saveEntities(ents);
@@ -76,6 +81,7 @@ export default function SitesView() {
       if (current?.id === s.id) await reloadMeta();
       toast(t('sites.schemaUpdated', { count: ents.length }), 'success');
     } catch (e) {
+      if (api && (await obeyErase(e, s, api))) return;
       toast(errorMessage(e, t as never).text, 'error');
     }
   }
@@ -149,6 +155,7 @@ export default function SitesView() {
 function SiteDialog({ site, prefill, onClose }: { site: Site | null; prefill?: ConnectLink | null; onClose: () => void }) {
   const { t } = useTranslation();
   const { online, reloadSites, selectSite, site: currentSite, reloadMeta, toast } = useApp();
+  const { obeyErase } = useSync();
   const [name, setName] = useState(site?.name ?? '');
   const [url, setUrl] = useState(site?.url ?? prefill?.url ?? '');
   const [username, setUsername] = useState(site?.username ?? prefill?.username ?? '');
@@ -168,10 +175,11 @@ function SiteDialog({ site, prefill, onClose }: { site: Site | null; prefill?: C
     setBusy(true);
     setError(null);
     setResult(null);
+    let api: PressdockApi | null = null;
     try {
       const pw = password.trim() || (site ? await getPassword(site.id) : null);
       if (!pw) throw new Error(t('sites.noPassword'));
-      const api = new PressdockApi({ url, username: username.trim(), password: pw });
+      api = new PressdockApi({ url, username: username.trim(), password: pw });
       const handshake = await api.handshake();
       const entities = await api.entities();
       const r = { handshake, entities };
@@ -179,6 +187,12 @@ function SiteDialog({ site, prefill, onClose }: { site: Site | null; prefill?: C
       if (!name.trim()) setName(handshake.site.name);
       return r;
     } catch (e) {
+      // an erase order counts for the saved site only if it was asked as that site's user
+      const same = site && normalizeSiteUrl(url) === normalizeSiteUrl(site.url) && username.trim().toLowerCase() === site.username.toLowerCase();
+      if (api && same && (await obeyErase(e, site, api))) {
+        onClose();
+        return null;
+      }
       setError(errorMessage(e, t as never));
       return null;
     } finally {

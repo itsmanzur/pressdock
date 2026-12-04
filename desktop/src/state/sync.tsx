@@ -1,12 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PressdockApi } from '../api/client';
-import { getPassword } from '../sites/siteStore';
+import { ApiError, PressdockApi } from '../api/client';
+import { getPassword, removeSite, type Site } from '../sites/siteStore';
 import { platform } from '../platform';
 import { SyncEngine, isSyncing } from '../sync/engine';
 import type { SyncPlan, SyncSettings, SyncSummary } from '../sync/types';
 import { useApp } from './app';
 import SyncPreview from '../components/SyncPreview';
+import { Modal } from '../components/ui';
 
 interface SyncCtx {
   syncing: boolean;
@@ -18,6 +19,11 @@ interface SyncCtx {
   syncNow(): Promise<void>;
   /** the API client for the current site (null while unavailable) */
   api(): Promise<PressdockApi | null>;
+  /**
+   * If the error is the site's remote erase order ("Remove & erase" in the Connector), delete the site from
+   * this device and return true. Call it only for requests made to that site as that site's user.
+   */
+  obeyErase(error: unknown, site: Site, api: PressdockApi): Promise<boolean>;
 }
 
 const Ctx = createContext<SyncCtx | null>(null);
@@ -29,10 +35,11 @@ export const useSync = (): SyncCtx => {
 
 const DEFAULTS: SyncSettings = { autoSync: true, intervalMinutes: 5 };
 const PING_MS = 30_000;
+const SWEEP_MS = 3_600_000;
 
 export function SyncProvider({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
-  const { site, repo, online, toast, reloadMeta } = useApp();
+  const { site, sites, repo, online, toast, reloadMeta, reloadSites } = useApp();
   const [syncing, setSyncing] = useState(false);
   const [reachable, setReachable] = useState<boolean | null>(null);
   const [lastSyncAt, setLastSyncAt] = useState<string | null>(null);
@@ -40,6 +47,10 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   const [confirmReq, setConfirmReq] = useState<{ plan: SyncPlan; resolve: (ok: boolean) => void } | null>(null);
   const apiRef = useRef<{ siteId: string; api: PressdockApi } | null>(null);
   const warned = useRef(false);
+  const [erased, setErased] = useState<string[]>([]);
+  const erasing = useRef(new Set<string>());
+  const reloadSitesRef = useRef(reloadSites);
+  reloadSitesRef.current = reloadSites;
 
   useEffect(() => {
     void platform.kv.get<SyncSettings>('syncSettings').then((s) => s && setSettingsState({ ...DEFAULTS, ...s }));
@@ -64,6 +75,25 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     setReachable(null);
     setLastSyncAt(null);
   }, [site?.id, site?.url, site?.username]);
+
+  const obeyErase = useCallback(async (error: unknown, s: Site, api: PressdockApi): Promise<boolean> => {
+    if (!(error instanceof ApiError) || error.kind !== 'wipe') return false;
+    // a running sync could still write; it fails by itself, and the next ping gets here again
+    if (isSyncing(s.id) || erasing.current.has(s.id)) return false;
+    erasing.current.add(s.id);
+    try {
+      await removeSite(s.id, true);
+    } catch (e) {
+      console.error('Remote erase failed, will retry', e);
+      return false;
+    } finally {
+      erasing.current.delete(s.id);
+    }
+    setErased((list) => [...list, s.name]);
+    await reloadSitesRef.current();
+    await api.confirmErased();
+    return true;
+  }, []);
 
   const runSync = useCallback(
     async (manual: boolean) => {
@@ -126,8 +156,9 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       try {
         await api.handshake();
         if (alive) setReachable(true);
-      } catch {
+      } catch (e) {
         if (alive) setReachable(false);
+        await obeyErase(e, site, api);
       }
     };
     void ping();
@@ -136,7 +167,27 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       alive = false;
       clearInterval(id);
     };
-  }, [site, getApi, online]);
+  }, [site, getApi, online, obeyErase]);
+
+  // the other saved sites: look for a remote erase order on start, when coming online and every hour
+  const others = sites.filter((s) => s.id !== site?.id);
+  const othersRef = useRef(others);
+  othersRef.current = others;
+  const othersKey = others.map((s) => s.id).join();
+  useEffect(() => {
+    if (!online || !othersKey) return;
+    const sweep = async () => {
+      for (const s of othersRef.current) {
+        const pw = await getPassword(s.id).catch(() => null);
+        if (!pw) continue;
+        const api = new PressdockApi({ url: s.url, username: s.username, password: pw });
+        await api.handshake().catch((e: unknown) => obeyErase(e, s, api));
+      }
+    };
+    void sweep();
+    const id = setInterval(() => void sweep(), SWEEP_MS);
+    return () => clearInterval(id);
+  }, [online, othersKey, obeyErase]);
 
   // auto-sync when coming online / becoming reachable
   const prev = useRef<boolean | null>(null);
@@ -164,14 +215,28 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       setSettings,
       syncNow: () => runSync(true),
       api: getApi,
+      obeyErase,
     }),
-    [syncing, online, reachable, lastSyncAt, settings, setSettings, runSync, getApi],
+    [syncing, online, reachable, lastSyncAt, settings, setSettings, runSync, getApi, obeyErase],
   );
 
   return (
     <Ctx.Provider value={value}>
       {children}
       {confirmReq && <SyncPreview plan={confirmReq.plan} onAnswer={(ok) => { confirmReq.resolve(ok); setConfirmReq(null); }} />}
+      {erased.length > 0 && (
+        <Modal
+          title={t('sites.erasedTitle')}
+          onClose={() => setErased([])}
+          footer={
+            <button className="btn btn-primary" onClick={() => setErased([])}>
+              {t('common.close')}
+            </button>
+          }
+        >
+          <p>{t('sites.erased', { names: erased.join(', ') })}</p>
+        </Modal>
+      )}
     </Ctx.Provider>
   );
 }

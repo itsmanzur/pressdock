@@ -6,6 +6,7 @@ export type ApiErrorKind =
   | 'network' // offline, DNS, TLS, refused
   | 'timeout'
   | 'auth' // 401
+  | 'wipe' // 401 pdock_device_wipe: access removed, local data must be erased
   | 'forbidden' // 403 (capability)
   | 'insecure' // 403 pdock_insecure_transport
   | 'not_installed' // Pressdock Connector missing on the site
@@ -161,6 +162,7 @@ export class PressdockApi implements SyncApi {
     if (res.status === 404 && (!j || j.code === 'rest_no_route')) {
       throw new ApiError('not_installed', msg, 404, j?.code);
     }
+    if (j?.code === 'pdock_device_wipe') throw new ApiError('wipe', msg, res.status, j.code);
     if (res.status === 401 || j?.code === 'pdock_not_authenticated' || j?.code === 'incorrect_password') {
       throw new ApiError('auth', msg, res.status, j?.code);
     }
@@ -183,6 +185,11 @@ export class PressdockApi implements SyncApi {
 
   handshake(): Promise<Handshake> {
     return this.request<Handshake>('handshake');
+  }
+
+  /** Tell the site that its erase order was carried out. The answer is the order itself, so errors are expected. */
+  async confirmErased(): Promise<void> {
+    await this.request('handshake', { erased: 1 }).catch(() => undefined);
   }
 
   async entities(): Promise<Entity[]> {

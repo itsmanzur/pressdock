@@ -14,6 +14,7 @@ use Pressdock\Rest\Controller;
 use Pressdock\Settings;
 use Pressdock\Store\Ops;
 use Pressdock\Sync\Undo;
+use WP_Error;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -54,6 +55,7 @@ final class SettingsPage {
 		add_action( 'admin_page_access_denied', array( __CLASS__, 'redirect_legacy_url' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
 		add_action( 'admin_post_pdock_undo', array( __CLASS__, 'handle_undo' ) );
+		add_action( 'admin_post_pdock_device', array( __CLASS__, 'handle_device' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( PDOCK_FILE ), array( __CLASS__, 'action_links' ) );
 	}
 
@@ -201,6 +203,39 @@ final class SettingsPage {
 					'page'     => 'pressdock-activity',
 					'restored' => (int) $result['restored'],
 					'failed'   => count( $result['errors'] ),
+				),
+				admin_url( 'admin.php' )
+			)
+		);
+		exit;
+	}
+
+	/**
+	 * Revoke a device, revoke and erase it, or cancel a waiting erase.
+	 *
+	 * @return void
+	 */
+	public static function handle_device() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You do not have permission to do this.', 'pressdock' ), '', array( 'response' => 403 ) );
+		}
+		$key = isset( $_POST['device'] ) ? sanitize_text_field( wp_unslash( $_POST['device'] ) ) : '';
+		check_admin_referer( 'pdock_device_' . $key );
+
+		$task = isset( $_POST['task'] ) ? sanitize_key( wp_unslash( $_POST['task'] ) ) : '';
+		if ( 'cancel' === $task ) {
+			$result = Devices::cancel_wipe( $key );
+		} elseif ( 'revoke' === $task || 'wipe' === $task ) {
+			$result = Devices::revoke( $key, 'wipe' === $task );
+		} else {
+			$result = new WP_Error( 'pdock_bad_task' );
+		}
+
+		wp_safe_redirect(
+			add_query_arg(
+				array(
+					'page'   => 'pressdock-activity',
+					'device' => is_wp_error( $result ) ? 'failed' : $task,
 				),
 				admin_url( 'admin.php' )
 			)
@@ -422,6 +457,20 @@ final class SettingsPage {
 						$failed
 					)
 				)
+			);
+		}
+		$device_notices = array(
+			'revoke' => __( 'Access removed. The device can no longer read or change data on this site.', 'pressdock' ),
+			'wipe'   => __( 'Access removed. The app erases its local data the next time it is opened with an internet connection.', 'pressdock' ),
+			'cancel' => __( 'Erase cancelled. The device still has no access.', 'pressdock' ),
+			'failed' => __( 'The device was not changed. It may have been removed already, or the erase order was already received.', 'pressdock' ),
+		);
+		$device_notice  = isset( $_GET['device'] ) ? sanitize_key( wp_unslash( $_GET['device'] ) ) : '';
+		if ( isset( $device_notices[ $device_notice ] ) ) {
+			printf(
+				'<div class="notice %1$s is-dismissible"><p>%2$s</p></div>',
+				esc_attr( 'failed' === $device_notice ? 'notice-error' : 'notice-success' ),
+				esc_html( $device_notices[ $device_notice ] )
 			);
 		}
 		if ( isset( $_GET['settings-updated'] ) ) {
@@ -1007,6 +1056,71 @@ final class SettingsPage {
 	}
 
 	/**
+	 * Status label of a device.
+	 *
+	 * @param string $state  See Devices::state().
+	 * @param bool   $recent Used in the last 7 days.
+	 * @return string[] CSS class, label.
+	 */
+	private static function device_pill( $state, $recent ) {
+		switch ( $state ) {
+			case 'revoked':
+				return array( 'pdock-pill--bad', __( 'Access removed', 'pressdock' ) );
+			case 'wipe_pending':
+				return array( 'pdock-pill--warn', __( 'Waiting to erase', 'pressdock' ) );
+			case 'wipe_sent':
+				return array( 'pdock-pill--warn', __( 'Erase order received', 'pressdock' ) );
+			case 'erased':
+				return array( 'pdock-pill--bad', __( 'Erased', 'pressdock' ) );
+		}
+		return $recent ? array( 'pdock-pill--ok', __( 'Active', 'pressdock' ) ) : array( '', __( 'Idle', 'pressdock' ) );
+	}
+
+	/**
+	 * Revoke / erase / cancel buttons of a device.
+	 *
+	 * @param string $key    Device key.
+	 * @param array  $device Device row.
+	 * @param string $state  See Devices::state().
+	 * @return void
+	 */
+	private static function render_device_actions( $key, array $device, $state ) {
+		$tasks = array();
+		if ( 'active' === $state ) {
+			$tasks['revoke'] = array(
+				__( 'Remove access', 'pressdock' ),
+				/* translators: %s: device name. */
+				__( 'Remove access for "%s"? It can no longer sync. Data already downloaded stays on the device.', 'pressdock' ),
+			);
+			$tasks['wipe']   = array(
+				__( 'Remove & erase', 'pressdock' ),
+				/* translators: %s: device name. */
+				__( 'Remove access for "%s" and erase its local data? Changes it has not uploaded yet are lost. The erase happens when the app is next opened online.', 'pressdock' ),
+			);
+		} elseif ( 'wipe_pending' === $state ) {
+			$tasks['cancel'] = array(
+				__( 'Cancel erase', 'pressdock' ),
+				/* translators: %s: device name. */
+				__( 'Keep the local data on "%s"? Its access stays removed.', 'pressdock' ),
+			);
+		}
+		if ( array() === $tasks || ! Devices::can_manage( $key, (int) $device['user_id'] ) ) {
+			echo '<span class="pdock-muted">—</span>';
+			return;
+		}
+		foreach ( $tasks as $task => $text ) {
+			?>
+			<form method="post" class="pdock-inline" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="return window.confirm('<?php echo esc_js( sprintf( $text[1], $device['name'] ) ); ?>');">
+				<?php wp_nonce_field( 'pdock_device_' . $key ); ?>
+				<input type="hidden" name="action" value="pdock_device">
+				<input type="hidden" name="device" value="<?php echo esc_attr( $key ); ?>">
+				<button type="submit" name="task" value="<?php echo esc_attr( $task ); ?>" class="button button-small <?php echo esc_attr( 'wipe' === $task ? 'pdock-danger' : '' ); ?>"><?php echo esc_html( $text[0] ); ?></button>
+			</form>
+			<?php
+		}
+	}
+
+	/**
 	 * Devices & activity tab.
 	 *
 	 * @param array $data Collected data.
@@ -1032,13 +1146,16 @@ final class SettingsPage {
 							<th><?php esc_html_e( 'Last download', 'pressdock' ); ?></th>
 							<th><?php esc_html_e( 'Last upload', 'pressdock' ); ?></th>
 							<th><?php esc_html_e( 'Status', 'pressdock' ); ?></th>
+							<th></th>
 						</tr></thead>
 						<tbody>
-						<?php foreach ( $data['devices'] as $device ) : ?>
+						<?php foreach ( $data['devices'] as $key => $device ) : ?>
 							<?php
 							$user   = get_userdata( (int) $device['user_id'] );
 							$last   = max( (string) $device['last_pull'], (string) $device['last_push'] );
-							$active = self::ts( $last ) >= time() - 7 * DAY_IN_SECONDS;
+							$recent = self::ts( $last ) >= time() - 7 * DAY_IN_SECONDS;
+							$state  = Devices::state( (string) $key, (int) $device['user_id'] );
+							$pill   = self::device_pill( $state, $recent );
 							?>
 							<tr>
 								<td><strong><?php echo esc_html( $device['name'] ); ?></strong></td>
@@ -1046,8 +1163,9 @@ final class SettingsPage {
 								<td title="<?php echo esc_attr( self::local_time( $device['last_pull'] ) ); ?>"><?php echo esc_html( self::ago( $device['last_pull'] ) ); ?></td>
 								<td title="<?php echo esc_attr( self::local_time( $device['last_push'] ) ); ?>"><?php echo esc_html( self::ago( $device['last_push'] ) ); ?></td>
 								<td>
-									<span class="pdock-pill <?php echo esc_attr( $active ? 'pdock-pill--ok' : '' ); ?>"><?php echo esc_html( $active ? __( 'Active', 'pressdock' ) : __( 'Idle', 'pressdock' ) ); ?></span>
+									<span class="pdock-pill <?php echo esc_attr( $pill[0] ); ?>"><?php echo esc_html( $pill[1] ); ?></span>
 								</td>
+								<td class="pdock-num"><?php self::render_device_actions( (string) $key, $device, $state ); ?></td>
 							</tr>
 						<?php endforeach; ?>
 						</tbody>

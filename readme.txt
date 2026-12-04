@@ -26,6 +26,7 @@ Pressdock Connector turns supported WordPress data into a sync-ready REST API. T
 
 * Authentication uses WordPress Application Passwords. The API refuses plain HTTP, except on local development hosts when you switch that on.
 * Every request is checked against the normal WordPress capabilities of the signed-in user.
+* Lost a laptop? Remove its access in one click, and have the app erase its local copy the next time it is opened online.
 * Side effects such as notification emails can be muted while a sync runs (`Pressdock\Context::is_syncing()`).
 * No external requests. No tracking. No ads. No locked features.
 
@@ -79,6 +80,10 @@ The second push is not applied. The app receives a conflict that contains the cu
 
 Yes. Administrators can undo a whole batch from Pressdock → Devices & activity while its snapshots are kept (14 days by default).
 
+= A device was lost or stolen. What can I do? =
+
+Go to Pressdock → Devices & activity. "Remove access" deletes the device's Application Password at once, so it can no longer read or change anything. "Remove & erase" also makes the app delete its local data and saved password the next time it is opened with an internet connection. A device that stays offline cannot be erased remotely, and files exported from the app are not touched, so also use disk encryption and a screen lock on your devices.
+
 = What is removed when I delete the plugin? =
 
 Nothing, unless you tick "Delete all Pressdock tables and settings when the plugin is deleted" first.
@@ -93,7 +98,7 @@ Nothing, unless you tick "Delete all Pressdock tables and settings when the plug
 == Changelog ==
 
 = 1.0.0 =
-* First release: adapter registry, change log, pull, push with conflict detection, idempotent batches, undo, media upload, admin dashboard, posts adapter, any post type without code.
+* First release: adapter registry, change log, pull, push with conflict detection, idempotent batches, undo, removing and erasing lost devices, media upload, admin dashboard, posts adapter, any post type without code.
 
 == Upgrade Notice ==
 

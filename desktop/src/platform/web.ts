@@ -120,20 +120,25 @@ export async function openMemoryDb(name: string, persist: boolean): Promise<SqlD
   const db: SqlJsDb = saved ? new SQL.Database(saved) : new SQL.Database();
   let timer: ReturnType<typeof setTimeout> | undefined;
   let dirty = false;
-  const saveNow = () => {
+  let saving: Promise<boolean> = Promise.resolve(true);
+  /** Resolves to whether the latest contents are stored. */
+  const saveNow = (): Promise<boolean> => {
     clearTimeout(timer);
-    if (!dirty) return;
+    if (!dirty) return saving;
     dirty = false;
-    void idbPut(key, db.export()).then((ok) => {
+    saving = idbPut(key, db.export()).then((ok) => {
       if (!ok) dirty = true; // retry on the next change or hide
+      return ok;
     });
+    return saving;
   };
-  if (persist) flushers.add(saveNow);
+  const flusher = () => void saveNow();
+  if (persist) flushers.add(flusher);
   const flush = () => {
     if (!persist) return;
     dirty = true;
     clearTimeout(timer);
-    timer = setTimeout(saveNow, 400);
+    timer = setTimeout(() => void saveNow(), 400);
   };
   const select = async <T,>(sql: string, params: SqlValue[] = []) => {
     const st = db.prepare(toPositional(sql));
@@ -166,8 +171,8 @@ export async function openMemoryDb(name: string, persist: boolean): Promise<SqlD
       flush();
     },
     close: async () => {
-      saveNow();
-      flushers.delete(saveNow);
+      if (!(await saveNow())) throw new Error('The browser could not store the database.');
+      flushers.delete(flusher);
     },
   };
 }

@@ -488,7 +488,7 @@ const FEATURES = [
   ['S-01', 'সিঙ্ক, নিরাপত্তা ও টিম', 'ফিল্ড-লেভেল অনুমতি ও রোল ম্যাপিং', ['Plugin'], 'P1', 'M', 'idea',
     'কোন রোল কোন entity/ফিল্ড দেখবে বা এডিট করবে।', 'টিম ব্যবহার (স্টাফ বনাম ম্যানেজার) — ব্যবসায়িক ক্রেতারা চায়।',
     ['Data sources পেজে প্রতিটি entity-র জন্য রোল × অ্যাকশন ম্যাট্রিক্স।', '<code>Registry::user_can</code> ও Presenter-এ ফিল্ড ফিল্টার; schema-তে readonly চিহ্ন।']],
-  ['S-02', 'সিঙ্ক, নিরাপত্তা ও টিম', 'ডিভাইস revoke ও রিমোট wipe ফ্ল্যাগ', ['Plugin', 'App', 'PWA'], 'P1', 'S', 'idea',
+  ['S-02', 'সিঙ্ক, নিরাপত্তা ও টিম', 'ডিভাইস revoke ও রিমোট wipe ফ্ল্যাগ', ['Plugin', 'App', 'PWA'], 'P1', 'S', 'done',
     'Devices পেজ থেকে এক ক্লিকে Application Password বাতিল; পরের কানেকশনে লোকাল ডেটা মুছে ফেলার নির্দেশ।', 'হারানো ল্যাপটপ/ফোন — নিরাপত্তা।',
     ['<code>WP_Application_Passwords::delete_application_password</code>; wipe তালিকা option-এ, <code>/handshake</code>-এ ফ্ল্যাগ।']],
   ['S-03', 'সিঙ্ক, নিরাপত্তা ও টিম', 'অডিট লগ এক্সপোর্ট', ['Plugin'], 'P2', 'S', 'idea',
@@ -572,7 +572,7 @@ const FEATURES = [
     ['<code>languages/pressdock-bn_BD.po</code>; PWA-তে i18n।']],
 
   // --- Quality ----------------------------------------------------------------------------------
-  ['Q-01', 'মান ও নির্ভরযোগ্যতা', 'Tauri বিল্ড ও keychain/dialog রানটাইম যাচাই', ['App'], 'P0', 'S', 'progress',
+  ['Q-01', 'মান ও নির্ভরযোগ্যতা', 'Tauri বিল্ড ও keychain/dialog রানটাইম যাচাই', ['App'], 'P0', 'S', 'done',
     'এখনো Rust কম্পাইল ও Tauri উইন্ডোতে টেস্ট হয়নি।', 'রিলিজের আগে বাধ্যতামূলক।',
     ['MSVC Build Tools ইনস্টল → <code>npm run tauri build</code>; keychain, plugin-sql স্ক্রিপ্ট, save dialog হাতে টেস্ট।']],
   ['Q-02', 'মান ও নির্ভরযোগ্যতা', 'End-to-end টেস্ট (প্লাগিন + অ্যাপ)', ['Plugin', 'App'], 'P1', 'M', 'idea',

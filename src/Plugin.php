@@ -7,6 +7,7 @@
 
 namespace Pressdock;
 
+use Pressdock\Admin\Devices;
 use Pressdock\Admin\SettingsPage;
 use Pressdock\Rest\Controller;
 use Pressdock\Store\Ops;
@@ -35,6 +36,7 @@ final class Plugin {
 
 		add_action( 'init', array( __CLASS__, 'register_adapter_hooks' ), 99 );
 		add_action( 'rest_api_init', array( Controller::class, 'register_routes' ) );
+		add_filter( 'rest_authentication_errors', array( Devices::class, 'answer_revoked_device' ), 200 );
 		add_action( Installer::CRON_HOOK, array( __CLASS__, 'prune' ) );
 		add_filter( 'wp_is_application_passwords_available', array( __CLASS__, 'allow_app_passwords_locally' ) );
 

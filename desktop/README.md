@@ -119,6 +119,13 @@ The installers are not code-signed yet: Windows SmartScreen and macOS Gatekeeper
   (`entities`, `records`, `outbox`, `sync_log`, plus `media_pending` for files chosen offline).
 * Application Passwords: OS keychain, service `com.thereadscope.pressdock`, account `site:<id>`.
 
+## Lost devices
+
+When an administrator uses *Remove & erase* in the Connector, the site answers `pdock_device_wipe` (see
+`../docs/api-contract.md`). The app then deletes that site's database contents, password and entry, and reports back.
+It asks for the open site every 30 seconds, and for the other saved sites on start, when coming online and every hour.
+Only sites with a stored password can be asked; exported files are never touched, and this is not a forensic wipe.
+
 ## Known limitations
 
 * HTTPS uses the operating system's TLS (Schannel, Secure Transport, OpenSSL). A self-signed certificate works once it is

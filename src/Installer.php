@@ -154,5 +154,6 @@ final class Installer {
 		delete_option( 'pdock_db_version' );
 		delete_option( 'pdock_settings' );
 		delete_option( 'pdock_devices' );
+		delete_option( 'pdock_wipes' );
 	}
 }

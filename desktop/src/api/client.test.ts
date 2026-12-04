@@ -55,3 +55,18 @@ describe('REST URL form fallback', () => {
     expect(f).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('remote erase order', () => {
+  it('is told apart from an ordinary rejected password and confirmed with ?erased=1', async () => {
+    const f = vi.fn(async (_url: string) => json({ code: 'pdock_device_wipe', message: 'removed', data: { status: 401 } }, 401));
+    vi.stubGlobal('fetch', f);
+    const a = api();
+    await expect(a.handshake()).rejects.toMatchObject({ kind: 'wipe' });
+    await expect(a.confirmErased()).resolves.toBeUndefined();
+    expect(String(f.mock.calls[1][0])).toContain('/handshake?erased=1');
+
+    // any other 401 must never look like an erase order
+    vi.stubGlobal('fetch', vi.fn(async () => json({ code: 'incorrect_password', message: 'no' }, 401)));
+    await expect(api().handshake()).rejects.toMatchObject({ kind: 'auth' });
+  });
+});
