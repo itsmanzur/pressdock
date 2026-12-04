@@ -75,14 +75,28 @@ site databases and a remembered Application Password. `app.thereadscope.com` ser
 * An HTTPS-hosted page cannot call an `http://` site (mixed content): use the site's `https://` address, or the
   desktop app / a local build for local development sites.
 
-## Auto-update
+## Release & auto-update
 
-`tauri.conf.json` contains the updater public key and endpoint template
-(`https://thereadscope.com/pressdock/updates/{{target}}/{{arch}}/{{current_version}}`). To ship updates:
+Installed apps look for updates (Settings → Updates) at
+`https://github.com/itsmanzur/pressdock/releases/latest/download/latest.json` and install only bundles signed with the
+private key that belongs to the public key in `tauri.conf.json`.
 
-1. Keep the private key (`~/.pressdock/updater.key` was generated for this project) **secret and outside the repo**.
-2. Set `bundle.createUpdaterArtifacts` to `true`, then build with `TAURI_SIGNING_PRIVATE_KEY_PATH` set.
-3. Publish the `.sig`-signed bundles and a `latest.json` at the endpoint.
+One-time setup: GitHub → **Settings → Secrets and variables → Actions** → repository secret
+`TAURI_SIGNING_PRIVATE_KEY` = the content of `~/.pressdock/updater.key` (its password is empty). Keep a backup of that
+file in a password manager: **without it, installed apps can never be updated again**. Never commit it.
+
+To release:
+
+1. Set the new version in `package.json` (`npm version X.Y.Z --no-git-tag-version`) and `src-tauri/tauri.conf.json`; commit and push.
+2. `git tag desktop-vX.Y.Z` and `git push origin desktop-vX.Y.Z`. `.github/workflows/desktop-release.yml` builds, signs and
+   fills a **draft** release, then checks `latest.json`.
+3. Try an installer from the draft, edit the notes, then **Publish** with *Set as the latest release*.
+
+The updater reads the repository's *latest* release, so any other release in this repository (such as the WordPress
+plugin) must be published without *Set as the latest release*.
+
+The installers are not code-signed yet: Windows SmartScreen and macOS Gatekeeper warn on first install
+(macOS builds are only ad-hoc signed).
 
 ## Import / export / bulk edit
 
@@ -111,5 +125,5 @@ site databases and a remembered Application Password. `app.thereadscope.com` ser
   trusted in the OS; there is no option to skip verification. On macOS this means TLS 1.2 at most.
 * Relation cells show `#id`; the form picker shows record labels from local data.
 * Media files chosen offline are stored in `media_pending` and uploaded by the sync engine.
-* Import/export file dialogs (`plugin-dialog` + `plugin-fs`) and the worker bundle are verified in the browser build only, not in a Tauri window.
+* The save dialog, keychain, SQLite and sync are verified in the Windows app; the macOS and Linux builds have not been run yet.
 * XLSX reading is in-memory: very large workbooks (hundreds of thousands of rows) may need a lot of RAM.

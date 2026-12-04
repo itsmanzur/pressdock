@@ -1,0 +1,146 @@
+name: Desktop release
+
+# Push a tag `desktop-vX.Y.Z` (same version as desktop/package.json and tauri.conf.json) to build signed
+# update bundles for Windows, macOS and Linux and attach them, with latest.json, to a DRAFT GitHub release.
+# Installed apps see the update only after the draft is published as the latest release.
+#
+# Needs the repository secret TAURI_SIGNING_PRIVATE_KEY (see desktop/README.md, "Release & auto-update").
+
+on:
+  push:
+    tags: [ 'desktop-v*' ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-release-${{ github.ref }}
+
+env:
+  CARGO_TERM_COLOR: never
+  TAG: ${{ github.ref_name }}
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      release-id: ${{ steps.release.outputs.id }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Check versions and signing key
+        env:
+          HAS_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' }}
+        run: |
+          want="${TAG#desktop-v}"
+          for f in desktop/package.json desktop/src-tauri/tauri.conf.json; do
+            have=$(jq -r .version "$f")
+            [ "$have" = "$want" ] || { echo "::error::$f has version $have, the tag says $want"; exit 1; }
+          done
+          [ "$HAS_KEY" = true ] || { echo "::error::The repository secret TAURI_SIGNING_PRIVATE_KEY is missing"; exit 1; }
+
+      - name: Create the draft release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # A re-run continues with the existing draft; a published release is never touched.
+          if info=$(gh release view "$TAG" --json databaseId,isDraft 2>/dev/null); then
+            [ "$(jq -r .isDraft <<<"$info")" = true ] || { echo "::error::$TAG is already published"; exit 1; }
+            id=$(jq -r .databaseId <<<"$info")
+          else
+            id=$(gh api "repos/$GH_REPO/releases" -f tag_name="$TAG" -f name="Pressdock desktop ${TAG#desktop-v}" \
+              -f body="Pressdock desktop app for Windows, macOS and Linux." -F draft=true --jq .id)
+          fi
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: build (${{ matrix.name }})
+    needs: prepare
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows
+            os: windows-latest
+            args: ''
+            rust-targets: ''
+          - name: macos
+            os: macos-latest
+            args: '--target universal-apple-darwin'
+            rust-targets: 'aarch64-apple-darwin x86_64-apple-darwin'
+          - name: linux
+            os: ubuntu-22.04
+            args: ''
+            rust-targets: ''
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Linux system libraries
+        if: matrix.name == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libssl-dev libdbus-1-dev pkg-config
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      # Preinstalled rustup and no shared build cache: fewer third parties near the signing key.
+      - name: Rust toolchain
+        shell: bash
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          for t in ${{ matrix.rust-targets }}; do rustup target add "$t"; done
+
+      - run: npm ci
+        working-directory: desktop
+
+      - run: npm test
+        working-directory: desktop
+
+      - name: Build, sign and upload
+        uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          projectPath: desktop
+          releaseId: ${{ needs.prepare.outputs.release-id }}
+          releaseBody: Pressdock desktop app update.
+          updaterJsonPreferNsis: true
+          retryAttempts: 2
+          args: --config src-tauri/tauri.release.conf.json ${{ matrix.args }}
+
+  # The three builds write latest.json one after another; make sure none was lost.
+  verify:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # drafts are visible only with write access
+    steps:
+      - name: Check latest.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release download "$TAG" --pattern latest.json
+          jq '{version, platforms: (.platforms | map_values(.url))}' latest.json
+          [ "$(jq -r .version latest.json)" = "${TAG#desktop-v}" ] || { echo "::error::wrong version in latest.json"; exit 1; }
+          for p in windows-x86_64 darwin-aarch64 darwin-x86_64 linux-x86_64; do
+            jq -e --arg p "$p" '.platforms[$p] | (.url != "") and (.signature != "")' latest.json >/dev/null \
+              || { echo "::error::latest.json has no signed $p bundle; re-run that build job"; exit 1; }
+          done

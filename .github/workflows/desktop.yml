@@ -2,8 +2,7 @@ name: Desktop app
 
 # Builds the Tauri desktop app (desktop/) for Windows, macOS (universal) and Linux.
 # Every push that touches desktop/ builds and uploads the installers as workflow artifacts
-# (Actions → run → Artifacts). Signing, auto-update artifacts and GitHub Releases come later,
-# once the signing secrets exist.
+# (Actions → run → Artifacts). Releases with signed auto-update bundles: desktop-release.yml.
 
 on:
   push:
