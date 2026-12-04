@@ -387,6 +387,8 @@ Errors: `404 pdock_not_found`, `403 pdock_forbidden`.
 
 ## 9. Extension points (PHP)
 
+Step-by-step guide with examples: [adapter-guide.md](adapter-guide.md).
+
 | Hook | Purpose |
 |---|---|
 | `apply_filters( 'pdock_register_entities', array $adapters )` | add `Pressdock\Contracts\EntityAdapter` instances |

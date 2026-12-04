@@ -53,7 +53,7 @@ Register entities with the `pdock_register_entities` filter:
 
 `add_filter( 'pdock_register_entities', function ( $adapters ) { $adapters[] = new My_Adapter(); return $adapters; } );`
 
-An adapter implements `Pressdock\Contracts\EntityAdapter` or extends `Pressdock\Adapters\AbstractPostAdapter` / `Pressdock\Adapters\AbstractTableAdapter`. Call `Pressdock\Tracker::touch( $entity, $id, $action )` after your own writes. The full REST contract is in `docs/api-contract.md` in the source repository.
+An adapter implements `Pressdock\Contracts\EntityAdapter` or extends `Pressdock\Adapters\AbstractPostAdapter` / `Pressdock\Adapters\AbstractTableAdapter`. Call `Pressdock\Tracker::touch( $entity, $id, $action )` after your own writes. The adapter guide (`docs/adapter-guide.md`) and the full REST contract (`docs/api-contract.md`) are in the source repository.
 
 == Installation ==
 
