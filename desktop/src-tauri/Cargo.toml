@@ -18,7 +18,9 @@ tauri = { version = "2", features = [] }
 # Required by the code tauri::generate_context!() expands to (plugin configuration).
 serde_json = "1"
 tauri-plugin-sql = { version = "2", features = ["sqlite"] }
-tauri-plugin-http = "2"
+# The operating system's TLS instead of the default rustls + bundled CA list, so certificates the user
+# trusts in the OS (Local/LocalWP sites, company CAs) work. Certificates are still fully verified.
+tauri-plugin-http = { version = "2", default-features = false, features = ["native-tls-alpn", "http2", "charset", "system-proxy", "cookies"] }
 tauri-plugin-store = "2"
 tauri-plugin-opener = "2"
 tauri-plugin-process = "2"

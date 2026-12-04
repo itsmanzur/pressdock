@@ -25,7 +25,7 @@ function errorMessage(e: unknown, t: (k: string, o?: Record<string, unknown>) =>
       case 'timeout':
         return { text: t('sites.err.timeout') };
       case 'network':
-        return { text: t('sites.err.network', { detail: e.message }) };
+        return { text: t(platform.isTauri ? 'sites.err.networkDesktop' : 'sites.err.network', { detail: e.message }) };
       default:
         return { text: t('sites.err.http', { detail: e.message }) };
     }

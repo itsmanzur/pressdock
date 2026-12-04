@@ -107,6 +107,8 @@ site databases and a remembered Application Password. `app.thereadscope.com` ser
 
 ## Known limitations
 
+* HTTPS uses the operating system's TLS (Schannel, Secure Transport, OpenSSL). A self-signed certificate works once it is
+  trusted in the OS; there is no option to skip verification. On macOS this means TLS 1.2 at most.
 * Relation cells show `#id`; the form picker shows record labels from local data.
 * Media files chosen offline are stored in `media_pending` and uploaded by the sync engine.
 * Import/export file dialogs (`plugin-dialog` + `plugin-fs`) and the worker bundle are verified in the browser build only, not in a Tauri window.

@@ -39,7 +39,11 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "createUpdaterArtifacts": false
+    "createUpdaterArtifacts": false,
+    "linux": {
+      "deb": { "depends": ["libssl3"] },
+      "rpm": { "depends": ["openssl-libs"] }
+    }
   },
   "plugins": {
     "updater": {

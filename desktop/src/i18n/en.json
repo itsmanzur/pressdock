@@ -74,6 +74,7 @@
       "insecure": "The Connector requires HTTPS. Use an https:// address (or enable HTTP for local development hosts in Tools → Pressdock).",
       "timeout": "The site did not answer in time.",
       "network": "Could not reach the site: {{detail}}. Check the address and your connection. For a site on this computer or your local network, the browser may block the web app until you allow local network access (or use the desktop app).",
+      "networkDesktop": "Could not reach the site: {{detail}}. Check the address and your connection. If the address starts with https://, the site's certificate must be trusted by this computer.",
       "http": "The site returned an error: {{detail}}"
     },
     "rememberPassword": "Remember the password on this device",
