@@ -72,8 +72,8 @@ function fieldEl(name, f, value, relOptions, readOnlyAll) {
 			input = h('input', { type: 'date', disabled: locked, value: value || '' });
 			read = () => input.value;
 			return { el: wrap(input), read };
-		case 'enum':
-			input = h('select', { disabled: locked }, h('option', { value: '' }, '—'), (f.options || []).map((o) => h('option', { value: o }, o)));
+		case 'enum': // options: a list of values, or { value: label }
+			input = h('select', { disabled: locked }, h('option', { value: '' }, '—'), enumOptions(f.options).map(([v, label]) => h('option', { value: v }, label)));
 			input.value = value ?? '';
 			read = () => input.value;
 			return { el: wrap(input), read };
@@ -111,4 +111,11 @@ function fieldEl(name, f, value, relOptions, readOnlyAll) {
 			read = () => input.value;
 			return { el: wrap(input), read };
 	}
+}
+
+/** [value, label] pairs from a list of values or a { value: label } map. */
+function enumOptions(options) {
+	if (!options) return [];
+	if (Array.isArray(options)) return options.map((o) => [String(o), String(o)]);
+	return Object.entries(options).map(([v, label]) => [v, String(label)]);
 }

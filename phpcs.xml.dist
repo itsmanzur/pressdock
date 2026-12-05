@@ -20,7 +20,7 @@
 		<properties><property name="text_domain" type="array"><element value="pressdock"/></property></properties>
 	</rule>
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
-		<properties><property name="prefixes" type="array"><element value="pdock"/><element value="Pressdock"/></property></properties>
+		<properties><property name="prefixes" type="array"><element value="pdock"/><element value="Pressdock"/><!-- examples/acme-library --><element value="acme_library"/><element value="Acme"/></property></properties>
 	</rule>
 	<rule ref="WordPress.Files.FileName">
 		<properties><property name="strict_class_file_names" value="false"/></properties>

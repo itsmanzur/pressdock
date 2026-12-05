@@ -4,6 +4,7 @@
 .distignore
 tests/
 docs/
+examples/
 node_modules/
 vendor/
 composer.*

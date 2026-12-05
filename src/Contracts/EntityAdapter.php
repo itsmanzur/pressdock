@@ -42,8 +42,9 @@ interface EntityAdapter {
 	/**
 	 * Field definitions keyed by field name.
 	 *
-	 * Each field: type (string,int,float,bool,date,datetime,enum,text,html,relation,media),
-	 * label, required (bool), readonly (bool), options (enum values), target (relation entity key).
+	 * Each field: type (string,int,float,bool,date,datetime,enum,text,html,relation,media,list,object),
+	 * label, required (bool), readonly (bool), create_only (bool), options (enum: list of values
+	 * or value => label map), target (relation entity key). See docs/adapter-guide.md.
 	 *
 	 * @return array
 	 */

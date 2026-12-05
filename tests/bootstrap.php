@@ -19,6 +19,8 @@ tests_add_filter(
 	'muplugins_loaded',
 	static function () {
 		require dirname( __DIR__ ) . '/pressdock.php';
+		// The example plugin from docs/adapter-guide.md.
+		require dirname( __DIR__ ) . '/examples/acme-library/acme-library.php';
 
 		// Hejazer Kafela is optional: its tests skip themselves when the plugin is not next to this one.
 		$kafela = dirname( __DIR__ ) . '/../hejazer-kafela/hejazer-kafela.php';
@@ -38,6 +40,7 @@ tests_add_filter(
 	'setup_theme',
 	static function () {
 		Pressdock\Installer::migrate();
+		acme_library_install();
 		if ( class_exists( '\Pothik\InquiryRepository' ) ) {
 			\Pothik\InquiryRepository::init_table();
 		}

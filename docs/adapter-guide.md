@@ -2,6 +2,8 @@
 
 An adapter makes your plugin's data available in the Pressdock apps. You describe the fields; the apps build the grid and forms from that description. Sync, conflicts and undo come with it. The REST side is described in [api-contract.md](api-contract.md).
 
+A complete, tested example plugin is in [examples/acme-library](../examples/acme-library): books as a post type, loans in a custom table. The snippets below are taken from it, shortened.
+
 A plain post type may need no code: an administrator can switch it on under Pressdock → Data sources. Write an adapter when you want your own labels, rules or a custom table.
 
 ## 1. Register
@@ -87,7 +89,7 @@ Writes made by a sync are tracked already, hence the `is_syncing()` check.
 | `int`, `float`, `bool` | number or boolean |
 | `date` | `Y-m-d` |
 | `datetime` | `Y-m-d H:i:s`, GMT |
-| `enum` | one of `options` |
+| `enum` | one of `options`: a list of values, or `value => label` |
 | `relation` | id of a record of the entity named in `target` |
 | `media` | attachment id |
 | `list` | array of strings; `max_items`, `item_max_length` |
@@ -95,7 +97,7 @@ Writes made by a sync are tracked already, hence the `is_syncing()` check.
 
 Every field takes `label` and `required`. `readonly` fields are never written. `create_only` fields can be set only on creation. `max_length` shortens `string` and `text` silently.
 
-`options` must be a plain list of values. Do not use `value => label`: the server would accept the labels, not the values.
+With `'options' => array( 'publish' => 'Published' )` the apps show the label and store the value; the server accepts only the value. Use string keys: a map with keys 0, 1, 2… is read as a plain list.
 
 ## 5. Your own rules
 
@@ -126,4 +128,10 @@ Implement `Pressdock\Contracts\EntityAdapter`. Add `EnumerableAdapter` so record
 
 ## 8. Check it
 
-On a test site, sync once and then: create, edit and delete a record in the app; edit one in WordPress and sync; edit the same record in both places; undo a sync; and repeat as a user with a lower role.
+Run the checker. It reports unknown field types, enums without options, relations without a target, missing tables or columns, unregistered post types, duplicate keys and more:
+
+```
+wp pressdock check-adapters
+```
+
+It exits with an error code when it finds errors, so it can run in CI. Then, on a test site, sync once and then: create, edit and delete a record in the app; edit one in WordPress and sync; edit the same record in both places; undo a sync; and repeat as a user with a lower role. `tests/ExampleAdapterTest.php` does this for the example plugin through the REST API; copy it for your own adapters.

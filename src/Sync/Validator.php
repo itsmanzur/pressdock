@@ -142,7 +142,7 @@ final class Validator {
 			case 'datetime':
 				return '' === $value ? '' : self::clean_datetime( $value );
 			case 'enum':
-				$options = isset( $field['options'] ) ? array_map( 'strval', (array) $field['options'] ) : array();
+				$options = self::enum_values( $field );
 				return is_scalar( $value ) && in_array( (string) $value, $options, true ) ? (string) $value : null;
 			case 'text':
 				return is_scalar( $value ) ? self::truncate( sanitize_textarea_field( (string) $value ), $field ) : null;
@@ -159,6 +159,18 @@ final class Validator {
 			default:
 				return is_scalar( $value ) ? self::truncate( sanitize_text_field( (string) $value ), $field ) : null;
 		}
+	}
+
+	/**
+	 * Allowed values of an enum field. "options" is a list of values, or a map of value => label.
+	 *
+	 * @param array $field Field definition.
+	 * @return string[]
+	 */
+	public static function enum_values( array $field ) {
+		$options = isset( $field['options'] ) ? (array) $field['options'] : array();
+		$is_list = array() === $options || array_keys( $options ) === range( 0, count( $options ) - 1 );
+		return array_map( 'strval', $is_list ? array_values( $options ) : array_keys( $options ) );
 	}
 
 	/**

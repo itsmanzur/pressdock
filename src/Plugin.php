@@ -43,6 +43,10 @@ final class Plugin {
 		if ( is_admin() ) {
 			SettingsPage::init();
 		}
+
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			Cli::register();
+		}
 	}
 
 	/**
