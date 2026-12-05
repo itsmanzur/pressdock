@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Pressdock Connector – Offline Data Sync
- * Plugin URI:        https://thereadscope.com/pressdock
+ * Plugin URI:        https://github.com/itsmanzur/pressdock
  * Description:       Adapter-based REST sync API for the Pressdock desktop app. Pull, create, edit and delete plugin data offline, then sync it safely.
  * Version:           1.0.0
  * Requires at least: 6.0

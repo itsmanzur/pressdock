@@ -18,7 +18,7 @@ msgstr "Pressdock Connector – অফলাইন ডেটা সিঙ্ক"
 
 #. Plugin URI of the plugin
 #: pressdock.php
-msgid "https://thereadscope.com/pressdock"
+msgid "https://github.com/itsmanzur/pressdock"
 msgstr ""
 
 #. Description of the plugin

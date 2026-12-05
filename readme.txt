@@ -43,7 +43,7 @@ Pressdock Connector turns supported WordPress data into a sync-ready REST API. T
 This plugin is the server side. You edit the data in a separate Pressdock client:
 
 * Pressdock web app: https://app.thereadscope.com/ . Runs in any modern browser, can be installed like an app, and keeps working offline. Your data is stored in that browser.
-* Pressdock desktop app for Windows, macOS and Linux (same app, with the password kept in the operating system keychain). Coming soon.
+* Pressdock desktop app for Windows, macOS and Linux (same app, with the password kept in the operating system keychain): https://github.com/itsmanzur/pressdock/releases/latest
 
 The apps talk only to your own site, using the Application Password you create. No Pressdock server sits in between: the web app is static files, and the site address and username that the dashboard button passes to it travel in the URL fragment, which is never sent to the server that hosts it.
 
@@ -53,7 +53,7 @@ Register entities with the `pdock_register_entities` filter:
 
 `add_filter( 'pdock_register_entities', function ( $adapters ) { $adapters[] = new My_Adapter(); return $adapters; } );`
 
-An adapter implements `Pressdock\Contracts\EntityAdapter` or extends `Pressdock\Adapters\AbstractPostAdapter` / `Pressdock\Adapters\AbstractTableAdapter`. Call `Pressdock\Tracker::touch( $entity, $id, $action )` after your own writes. The adapter guide (`docs/adapter-guide.md`) and the full REST contract (`docs/api-contract.md`) are in the source repository.
+An adapter implements `Pressdock\Contracts\EntityAdapter` or extends `Pressdock\Adapters\AbstractPostAdapter` / `Pressdock\Adapters\AbstractTableAdapter`. Call `Pressdock\Tracker::touch( $entity, $id, $action )` after your own writes. The adapter guide (`docs/adapter-guide.md`) and the full REST contract (`docs/api-contract.md`) are in the source repository: https://github.com/itsmanzur/pressdock
 
 == Installation ==
 
@@ -86,7 +86,13 @@ Go to Pressdock → Devices & activity. "Remove access" deletes the device's App
 
 = What is removed when I delete the plugin? =
 
-Nothing, unless you tick "Delete all Pressdock tables and settings when the plugin is deleted" first.
+Nothing, unless you first turn on "Delete data on uninstall" under Pressdock → Settings. Your plugin data itself is never removed.
+
+== External services ==
+
+The plugin itself makes no outgoing requests. One button links to an outside service:
+
+* **Pressdock web app** (https://app.thereadscope.com/), a static web app hosted on GitHub Pages. The "Open web app" button on the Pressdock dashboard opens it in a new tab, only when you click it. The link carries your site address and WordPress username in the URL fragment (the part after `#`), which the browser never sends to the server, so the host receives only a normal page request (your IP address and browser details, as with any website). Your Application Password is never part of the link. After that, the app talks only to your own site. The link address can be changed with the `pdock_app_url` filter. Hosting: GitHub Pages, GitHub Privacy Statement https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement and Terms of Service https://docs.github.com/site-policy/github-terms/github-terms-of-service
 
 == Screenshots ==
 

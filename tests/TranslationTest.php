@@ -36,7 +36,7 @@ class TranslationTest extends Pdock_Test_Case {
 		$po = file_get_contents( dirname( __DIR__ ) . '/languages/pressdock-bn_BD.po' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 		$this->assertIsString( $po );
 		preg_match_all( '/^msgid "(.+)"\n(?:msgid_plural "[^\n]*"\n)?msgstr(?:\[0\])? ""$/m', $po, $empty );
-		$left = array_diff( $empty[1], array( 'https://thereadscope.com', 'https://thereadscope.com/pressdock', 'thereadscope' ) );
+		$left = array_diff( $empty[1], array( 'https://thereadscope.com', 'https://github.com/itsmanzur/pressdock', 'thereadscope' ) );
 		$this->assertSame( array(), array_values( $left ) );
 
 		$pot = file_get_contents( dirname( __DIR__ ) . '/languages/pressdock.pot' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
