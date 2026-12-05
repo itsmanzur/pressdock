@@ -424,5 +424,22 @@
       "choose": "Choose a record, pick a value for each field, then press Apply choices.",
       "edit": "Double-click a cell to change it. Sync history lets you undo what was sent."
     }
+  },
+  "palette": {
+    "title": "Search and commands",
+    "button": "Search",
+    "placeholder": "Search records, data types and commands…",
+    "placeholderNoSite": "Search commands…",
+    "records": "Records",
+    "types": "Data types",
+    "commands": "Commands",
+    "none": "Nothing found",
+    "hint": "↑ ↓ to move · Enter to open · Esc to close",
+    "sync": "Sync now",
+    "new": "New record in {{entity}}",
+    "goto": "Open {{page}}",
+    "themeDark": "Use the dark theme",
+    "themeLight": "Use the light theme",
+    "lang": "বাংলায় দেখুন"
   }
 }

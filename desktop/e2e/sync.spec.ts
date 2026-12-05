@@ -118,3 +118,19 @@ test('undoes the last sync on the site', async () => {
   await expect(page.getByText(/^Undo restored/).last()).toBeVisible();
   expect(await postTitle(postId)).toBe(title('site side'));
 });
+
+test('finds a record with Ctrl+K and opens it', async () => {
+  await page.keyboard.press('Control+k');
+  const box = page.getByRole('combobox', { name: 'Search and commands' });
+  await box.fill(title('new in app'));
+  await expect(page.getByRole('option', { name: new RegExp(title('new in app')) })).toBeVisible();
+  await box.press('Enter');
+  await expect(page.getByRole('group', { name: 'Title' }).getByRole('textbox')).toHaveValue(title('new in app'));
+});
+
+test('runs a command from the palette', async () => {
+  await page.getByRole('banner').getByRole('button', { name: 'Search and commands' }).click();
+  await page.getByRole('combobox', { name: 'Search and commands' }).fill('open settings');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
+});

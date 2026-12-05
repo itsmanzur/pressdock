@@ -458,6 +458,16 @@ export class SiteRepo {
     return rows.map(toRecord);
   }
 
+  /** Records of every entity whose stored JSON contains `q` (ASCII case-insensitive), newest first. */
+  async searchAllRecords(q: string, limit = 500): Promise<LocalRecord[]> {
+    const like = '%' + q.replace(/[\\%_]/g, (c) => '\\' + c) + '%';
+    const rows = await this.db.select<RecordRow>(
+      `SELECT * FROM records WHERE status != 'deleted' AND data_json LIKE $1 ESCAPE '\\' ORDER BY updated_at DESC LIMIT ${Math.max(1, Math.floor(limit))}`,
+      [like],
+    );
+    return rows.map(toRecord);
+  }
+
   // ------------------------------------------------------------ media / misc
 
   async savePendingMedia(file: { name: string; mime: string; size: number; dataB64: string }): Promise<string> {

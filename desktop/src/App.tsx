@@ -11,6 +11,7 @@ import ImportWizard from './components/ImportWizard';
 import { AboutView, SettingsView } from './components/InfoViews';
 import ConnectWizard from './components/ConnectWizard';
 import DemoBar from './components/DemoBar';
+import CommandPalette from './components/CommandPalette';
 import type { ConnectLink } from './sites/connectLink';
 import { EmptyState } from './components/ui';
 
@@ -64,6 +65,7 @@ export default function App() {
 
   return (
     <div className="flex h-full">
+      <CommandPalette />
       <Sidebar open={menu} onClose={closeMenu} />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar onMenu={() => setMenu(true)} />

@@ -13,6 +13,7 @@ import {
   Menu,
   Moon,
   RefreshCw,
+  Search,
   Settings as Cog,
   Sun,
   type LucideIcon,
@@ -22,6 +23,7 @@ import { useSync } from '../state/sync';
 import { entityIcon } from '../lib/entityIcon';
 import { timeAgo } from '../lib/time';
 import { Popover, SiteAvatar } from './ui';
+import { openPalette, paletteShortcut } from './CommandPalette';
 
 const host = (url: string) => url.replace(/^https?:\/\//i, '');
 
@@ -219,6 +221,11 @@ export function TopBar({ onMenu }: { onMenu: () => void }) {
         </button>
       )}
       <span className="flex-1" />
+      <button className="btn btn-ghost px-2.5 text-muted" onClick={openPalette} aria-label={t('palette.title')} title={`${t('palette.title')} (${paletteShortcut()})`}>
+        <Search size={17} />
+        <span className="hidden lg:inline">{t('palette.button')}</span>
+        <kbd className="hidden rounded border border-line px-1.5 text-[11px] leading-5 lg:inline">{paletteShortcut()}</kbd>
+      </button>
       <button className="btn btn-ghost hidden px-2.5 sm:inline-flex" onClick={() => setLang(lang === 'en' ? 'bn' : 'en')} title={t('settings.language')}>
         <Languages size={17} /> {lang === 'en' ? 'বাংলা' : 'English'}
       </button>
