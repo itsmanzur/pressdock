@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, ArrowRight, CheckCircle2, ExternalLink, Pencil, Plus, RefreshCw, Trash2, WifiOff } from 'lucide-react';
+import { AlertTriangle, ArchiveRestore, ArrowRight, CheckCircle2, DatabaseBackup, ExternalLink, Pencil, Plus, RefreshCw, Trash2, WifiOff } from 'lucide-react';
 import { useApp } from '../state/app';
 import { useSync } from '../state/sync';
 import { PressdockApi, normalizeSiteUrl, type Handshake } from '../api/client';
@@ -9,6 +9,7 @@ import { platform } from '../platform';
 import { takeConnectLink, type ConnectLink } from '../sites/connectLink';
 import { PasswordStorage, SiteError, errorMessage, isMixedContent } from './siteParts';
 import Welcome from './Welcome';
+import { BackupDialog, RestoreDialog } from './BackupDialogs';
 import { FieldWrap, Modal, Page, SiteAvatar } from './ui';
 import { timeAgo } from '../lib/time';
 import type { Entity } from '../schema/types';
@@ -31,6 +32,8 @@ export default function SitesView({ onConnect }: { onConnect: (link?: ConnectLin
   const [stats, setStats] = useState<Record<string, SiteStats>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
   const [editing, setEditing] = useState<Site | null>(null);
+  const [backingUp, setBackingUp] = useState<Site | null>(null);
+  const [restoring, setRestoring] = useState(false);
 
   // "Open in Pressdock" link from the WordPress dashboard: reuse a matching site, else prefill a new one
   useEffect(() => {
@@ -95,7 +98,24 @@ export default function SitesView({ onConnect }: { onConnect: (link?: ConnectLin
     toast(t('sites.removed'), 'success');
   }
 
-  if (sites.length === 0) return <Welcome onConnect={() => onConnect()} />;
+  async function restored(s: Site, hasPassword: boolean) {
+    setRestoring(false);
+    await reloadSites();
+    toast(t('backup.restored', { name: s.name }), 'success');
+    // without its Application Password the site cannot sync yet: ask for it right away
+    if (hasPassword) await selectSite(s.id);
+    else setEditing(s);
+  }
+
+  const restoreDialog = restoring && <RestoreDialog onClose={() => setRestoring(false)} onRestored={(s, pw) => void restored(s, pw)} />;
+
+  if (sites.length === 0)
+    return (
+      <>
+        <Welcome onConnect={() => onConnect()} onRestore={() => setRestoring(true)} />
+        {restoreDialog}
+      </>
+    );
 
   return (
     <>
@@ -103,9 +123,14 @@ export default function SitesView({ onConnect }: { onConnect: (link?: ConnectLin
         title={t('sites.title')}
         text={t('sites.intro')}
         actions={
-          <button className="btn btn-primary" onClick={() => onConnect()}>
-            <Plus size={17} /> {t('sites.add')}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button className="btn" onClick={() => setRestoring(true)}>
+              <ArchiveRestore size={17} /> {t('backup.restore')}
+            </button>
+            <button className="btn btn-primary" onClick={() => onConnect()}>
+              <Plus size={17} /> {t('sites.add')}
+            </button>
+          </div>
         }
       >
         <div className="grid gap-4">
@@ -154,6 +179,9 @@ export default function SitesView({ onConnect }: { onConnect: (link?: ConnectLin
                       <button className="btn btn-ghost h-8 px-2.5" onClick={() => setEditing(s)}>
                         <Pencil size={15} /> {t('common.edit')}
                       </button>
+                      <button className="btn btn-ghost h-8 px-2.5" onClick={() => setBackingUp(s)}>
+                        <DatabaseBackup size={15} /> {t('backup.button')}
+                      </button>
                     </>
                   )}
                   <button className="btn btn-ghost ml-auto h-8 px-2.5 hover:text-red-700 dark:hover:text-red-400" onClick={() => void remove(s)}>
@@ -166,6 +194,8 @@ export default function SitesView({ onConnect }: { onConnect: (link?: ConnectLin
         </div>
       </Page>
       {editing && <SiteDialog site={editing} onClose={() => setEditing(null)} />}
+      {backingUp && <BackupDialog site={backingUp} onClose={() => setBackingUp(null)} />}
+      {restoreDialog}
     </>
   );
 }

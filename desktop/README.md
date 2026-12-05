@@ -142,6 +142,17 @@ The installers are not code-signed yet: Windows SmartScreen and macOS Gatekeeper
   (`entities`, `records`, `outbox`, `sync_log`, plus `media_pending` for files chosen offline).
 * Application Passwords: OS keychain, service `com.thereadscope.pressdock`, account `site:<id>`.
 
+## Backup & restore
+
+* **Back up** (Sites → a site's card → Back up): one `.pdbackup` file with that site's local database — records,
+  unsent changes, sync cursors and history — encrypted with a password you choose (PBKDF2-SHA-256, 600k iterations →
+  AES-256-GCM, gzip inside; the file header is authenticated too). The Application Password is **never** included.
+* **Restore** (Sites → Restore backup, or the welcome screen): pick the file, enter its password, check the summary.
+  The backup becomes a new site entry. If a site with the same address and username is already on this device, it is
+  replaced (its stored Application Password moves over; you are asked first if it has unsent changes). Otherwise the
+  app asks for the Application Password once, then syncs as usual. A file from a newer app version is refused.
+* Unsent changes in a backup go out with the next sync; the normal conflict rules apply if the site changed since.
+
 ## Lost devices
 
 When an administrator uses *Remove & erase* in the Connector, the site answers `pdock_device_wipe` (see

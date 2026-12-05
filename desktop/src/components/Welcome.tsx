@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, FlaskConical, Globe, RefreshCw, ShieldCheck, Undo2, WifiOff, type LucideIcon } from 'lucide-react';
+import { ArchiveRestore, ArrowRight, FlaskConical, Globe, RefreshCw, ShieldCheck, Undo2, WifiOff, type LucideIcon } from 'lucide-react';
 import { useApp } from '../state/app';
 import { DEMO_ORDERS, createDemoSite } from '../sites/demo';
 
@@ -20,7 +20,7 @@ function Choice({ icon: Icon, title, text, action, primary, busy, onClick }: { i
 }
 
 /** Shown while no site is saved on this device. */
-export default function Welcome({ onConnect }: { onConnect: () => void }) {
+export default function Welcome({ onConnect, onRestore }: { onConnect: () => void; onRestore: () => void }) {
   const { t } = useTranslation();
   const { lang, selectSite, navigate, toast } = useApp();
   const [busy, setBusy] = useState(false);
@@ -47,7 +47,10 @@ export default function Welcome({ onConnect }: { onConnect: () => void }) {
           <Choice primary icon={Globe} title={t('welcome.connectTitle')} text={t('welcome.connectText')} action={t('welcome.connect')} onClick={onConnect} />
           <Choice icon={FlaskConical} title={t('welcome.demoTitle')} text={t('welcome.demoText')} action={t('welcome.demo')} busy={busy} onClick={() => void tryDemo()} />
         </div>
-        <ul className="mt-7 grid gap-x-6 gap-y-3 text-[13px] leading-relaxed text-muted sm:grid-cols-3">
+        <button className="btn btn-ghost mt-3 -ml-3 text-muted" onClick={onRestore}>
+          <ArchiveRestore size={16} /> {t('backup.restoreWelcome')}
+        </button>
+        <ul className="mt-5 grid gap-x-6 gap-y-3 text-[13px] leading-relaxed text-muted sm:grid-cols-3">
           {(
             [
               [WifiOff, 'offline'],
