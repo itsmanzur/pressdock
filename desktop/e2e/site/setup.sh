@@ -17,7 +17,8 @@ PLUGINS_DIR="$(cd "$PLUGIN/.." && (pwd -W 2>/dev/null || pwd))"
 WP_PATH="${E2E_WP_PATH:-/tmp/pressdock-e2e-wp}"
 URL="${E2E_SITE_URL:-http://127.0.0.1:8098}"
 read -r -a WP <<< "${WP_CLI:-wp}"
-wp() { "${WP[@]}" --path="$WP_PATH" "$@"; }
+# `command`: without WP_CLI the array is just "wp", and a plain call would be this function calling itself forever.
+wp() { command "${WP[@]}" --path="$WP_PATH" "$@"; }
 
 if [ "$(basename "$PLUGIN")" != "pressdock" ]; then
 	echo "The checkout folder must be named pressdock (it is $(basename "$PLUGIN"))." >&2
