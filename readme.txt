@@ -98,7 +98,7 @@ Nothing, unless you tick "Delete all Pressdock tables and settings when the plug
 == Changelog ==
 
 = 1.0.0 =
-* First release: adapter registry, change log, pull, push with conflict detection, idempotent batches, undo, removing and erasing lost devices, media upload, admin dashboard, posts adapter, any post type without code.
+* First release: adapter registry, change log, pull, push with conflict detection, idempotent batches, undo, removing and erasing lost devices, media upload, admin dashboard, posts adapter, any post type without code, gzip for large API responses, Bengali (bn_BD) translation.
 
 == Upgrade Notice ==
 

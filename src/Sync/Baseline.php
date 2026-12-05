@@ -6,6 +6,8 @@
  * @package Pressdock
  */
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery -- transaction statements on the connection.
+
 namespace Pressdock\Sync;
 
 use Pressdock\Contracts\EntityAdapter;
@@ -57,6 +59,7 @@ final class Baseline {
 	 * @return bool True when the baseline is complete.
 	 */
 	public static function advance( EntityAdapter $adapter, $seconds = 10 ) {
+		global $wpdb;
 		if ( self::is_complete( $adapter ) ) {
 			return true;
 		}
@@ -78,12 +81,17 @@ final class Baseline {
 				$done = true;
 				break;
 			}
+			// One commit per chunk instead of three per record: on a 100k-record site, disk flushes were most of the time.
+			$tx = self::begin();
 			foreach ( $ids as $id ) {
 				// Records that already have a change row keep it (no duplicate, no revision bump); only older ones get a first change row.
 				if ( ! Changes::has( $key, $id ) ) {
 					Tracker::touch( $key, $id, 'upsert', 'other' );
 				}
 				$last = $id;
+			}
+			if ( $tx ) {
+				$wpdb->query( 'COMMIT' );
 			}
 		}
 
@@ -95,5 +103,22 @@ final class Baseline {
 		delete_transient( $lock );
 
 		return $done;
+	}
+
+	/**
+	 * Start a transaction when the connection is in autocommit mode (MySQL/MariaDB). Inside a transaction someone
+	 * else opened (autocommit off), or on another database, nothing is done.
+	 *
+	 * @return bool Whether a transaction was started.
+	 */
+	private static function begin() {
+		global $wpdb;
+		if ( defined( 'DB_ENGINE' ) && 'sqlite' === DB_ENGINE ) {
+			return false;
+		}
+		if ( '1' !== (string) $wpdb->get_var( 'SELECT @@autocommit' ) ) {
+			return false;
+		}
+		return false !== $wpdb->query( 'START TRANSACTION' );
 	}
 }

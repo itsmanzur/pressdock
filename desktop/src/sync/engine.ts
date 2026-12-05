@@ -250,15 +250,21 @@ export class SyncEngine {
   private async pull(summary: SyncSummary, limit: number): Promise<void> {
     const entities = (await this.repo.listEntities()).filter((e) => e.actions.read);
     for (const e of entities) {
-      let since = e.cursor ?? 0;
+      const fetch = (since: number) => {
+        const p = this.retry(() => this.api.pull(e.key, since, limit));
+        p.catch(() => undefined); // awaited below; never an unhandled rejection if saving a page fails first
+        return p;
+      };
+      let next = fetch(e.cursor ?? 0);
       for (let guard = 0; guard < 100_000; guard++) {
-        const page = await this.retry(() => this.api.pull(e.key, since, limit));
+        const page = await next;
+        // ask for the next page while this one is saved: network and disk overlap on big pulls
+        if (page.has_more) next = fetch(page.next_cursor);
         const stmts = await this.pageStatements(e.key, page.items, summary);
         // cursor is saved in the SAME transaction as the page it belongs to
         stmts.push({ sql: `UPDATE entities SET cursor = $1 WHERE key = $2`, params: [page.next_cursor, e.key] });
         await this.repo.runTx(stmts);
         this.opts.onProgress?.(`pull ${e.label} ${summary.pulled}`);
-        since = page.next_cursor;
         if (!page.has_more) break;
       }
     }

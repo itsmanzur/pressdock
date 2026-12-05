@@ -1,16 +1,43 @@
 # Copyright (C) 2026 thereadscope
-# This file is distributed under the GPLv2 or later.
+# This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Pressdock Connector 1.0.0\n"
+"Project-Id-Version: Pressdock Connector – Offline Data Sync 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/pressdock\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-04 15:37+00:00\n"
+"POT-Creation-Date: 2026-12-05T07:46:16+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
+"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: pressdock\n"
+
+#. Plugin Name of the plugin
+#: pressdock.php
+msgid "Pressdock Connector – Offline Data Sync"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: pressdock.php
+msgid "https://thereadscope.com/pressdock"
+msgstr ""
+
+#. Description of the plugin
+#: pressdock.php
+msgid "Adapter-based REST sync API for the Pressdock desktop app. Pull, create, edit and delete plugin data offline, then sync it safely."
+msgstr ""
+
+#. Author of the plugin
+#: pressdock.php
+msgid "thereadscope"
+msgstr ""
+
+#. Author URI of the plugin
+#: pressdock.php
+msgid "https://thereadscope.com"
+msgstr ""
 
 #: adapters/core/PostAdapter.php:32
 msgid "Posts"
@@ -20,15 +47,21 @@ msgstr ""
 msgid "WordPress core"
 msgstr ""
 
-#: adapters/core/PostAdapter.php:56 src/Adapters/GenericPostAdapter.php:110
+#: adapters/core/PostAdapter.php:56
+#: src/Adapters/GenericPostAdapter.php:110
 msgid "Title"
 msgstr ""
 
-#: adapters/core/PostAdapter.php:62 src/Adapters/GenericPostAdapter.php:118
+#: adapters/core/PostAdapter.php:62
+#: src/Adapters/GenericPostAdapter.php:118
 msgid "Content"
 msgstr ""
 
-#: adapters/core/PostAdapter.php:67 adapters/hejazer-kafela/InquiryAdapter.php:200 adapters/hejazer-kafela/pro/DepartureAdapter.php:88 src/Adapters/GenericPostAdapter.php:131 src/Admin/SettingsPage.php:1149
+#: adapters/core/PostAdapter.php:67
+#: adapters/hejazer-kafela/InquiryAdapter.php:200
+#: adapters/hejazer-kafela/pro/DepartureAdapter.php:88
+#: src/Adapters/GenericPostAdapter.php:131
+#: src/Admin/SettingsPage.php:1149
 msgid "Status"
 msgstr ""
 
@@ -36,7 +69,10 @@ msgstr ""
 msgid "Inquiries"
 msgstr ""
 
-#: adapters/hejazer-kafela/InquiryAdapter.php:55 adapters/hejazer-kafela/PackageAdapter.php:66 adapters/hejazer-kafela/ReceiptAdapter.php:65 adapters/hejazer-kafela/SettingsAdapter.php:34
+#: adapters/hejazer-kafela/InquiryAdapter.php:55
+#: adapters/hejazer-kafela/PackageAdapter.php:66
+#: adapters/hejazer-kafela/ReceiptAdapter.php:65
+#: adapters/hejazer-kafela/SettingsAdapter.php:34
 msgid "Hejazer Kafela"
 msgstr ""
 
@@ -44,19 +80,26 @@ msgstr ""
 msgid "ID"
 msgstr ""
 
-#: adapters/hejazer-kafela/InquiryAdapter.php:122 adapters/hejazer-kafela/ReceiptAdapter.php:161
+#: adapters/hejazer-kafela/InquiryAdapter.php:122
+#: adapters/hejazer-kafela/ReceiptAdapter.php:161
 msgid "Date (GMT)"
 msgstr ""
 
-#: adapters/hejazer-kafela/InquiryAdapter.php:127 adapters/hejazer-kafela/pro/DepartureAdapter.php:74 adapters/hejazer-kafela/pro/LedgerAdapter.php:127 adapters/hejazer-kafela/pro/PilgrimAdapter.php:72
+#: adapters/hejazer-kafela/InquiryAdapter.php:127
+#: adapters/hejazer-kafela/pro/DepartureAdapter.php:74
+#: adapters/hejazer-kafela/pro/LedgerAdapter.php:127
+#: adapters/hejazer-kafela/pro/PilgrimAdapter.php:72
 msgid "Name"
 msgstr ""
 
-#: adapters/hejazer-kafela/InquiryAdapter.php:133 adapters/hejazer-kafela/PackageAdapter.php:227
+#: adapters/hejazer-kafela/InquiryAdapter.php:133
+#: adapters/hejazer-kafela/PackageAdapter.php:227
 msgid "Phone"
 msgstr ""
 
-#: adapters/hejazer-kafela/InquiryAdapter.php:139 adapters/hejazer-kafela/PackageAdapter.php:228 adapters/hejazer-kafela/SettingsAdapter.php:86
+#: adapters/hejazer-kafela/InquiryAdapter.php:139
+#: adapters/hejazer-kafela/PackageAdapter.php:228
+#: adapters/hejazer-kafela/SettingsAdapter.php:86
 msgid "WhatsApp"
 msgstr ""
 
@@ -84,7 +127,10 @@ msgstr ""
 msgid "Trip Type"
 msgstr ""
 
-#: adapters/hejazer-kafela/InquiryAdapter.php:177 adapters/hejazer-kafela/ReceiptAdapter.php:156 adapters/hejazer-kafela/pro/LedgerAdapter.php:132 adapters/hejazer-kafela/pro/PaymentAdapter.php:191
+#: adapters/hejazer-kafela/InquiryAdapter.php:177
+#: adapters/hejazer-kafela/pro/LedgerAdapter.php:132
+#: adapters/hejazer-kafela/pro/PaymentAdapter.php:191
+#: adapters/hejazer-kafela/ReceiptAdapter.php:156
 msgid "Note"
 msgstr ""
 
@@ -92,7 +138,8 @@ msgstr ""
 msgid "Package ID"
 msgstr ""
 
-#: adapters/hejazer-kafela/InquiryAdapter.php:189 adapters/hejazer-kafela/pro/DepartureAdapter.php:85
+#: adapters/hejazer-kafela/InquiryAdapter.php:189
+#: adapters/hejazer-kafela/pro/DepartureAdapter.php:85
 msgid "Package ID (Kafela string)"
 msgstr ""
 
@@ -104,7 +151,8 @@ msgstr ""
 msgid "Replied"
 msgstr ""
 
-#: adapters/hejazer-kafela/InquiryAdapter.php:210 adapters/hejazer-kafela/ReceiptAdapter.php:166
+#: adapters/hejazer-kafela/InquiryAdapter.php:210
+#: adapters/hejazer-kafela/ReceiptAdapter.php:166
 msgid "Demo"
 msgstr ""
 
@@ -232,83 +280,20 @@ msgstr ""
 msgid "Demo row"
 msgstr ""
 
-#: adapters/hejazer-kafela/PackageAdapter.php:236 adapters/hejazer-kafela/pro/DepartureAdapter.php:110 adapters/hejazer-kafela/pro/PilgrimAdapter.php:86
+#: adapters/hejazer-kafela/PackageAdapter.php:236
+#: adapters/hejazer-kafela/pro/DepartureAdapter.php:110
+#: adapters/hejazer-kafela/pro/PilgrimAdapter.php:86
 msgid "Bangla overlay"
-msgstr ""
-
-#: adapters/hejazer-kafela/ReceiptAdapter.php:64
-msgid "Receipts"
-msgstr ""
-
-#: adapters/hejazer-kafela/ReceiptAdapter.php:128
-msgid "Paid by"
-msgstr ""
-
-#: adapters/hejazer-kafela/ReceiptAdapter.php:133
-msgid "Amount received"
-msgstr ""
-
-#: adapters/hejazer-kafela/ReceiptAdapter.php:139 adapters/hejazer-kafela/pro/PaymentAdapter.php:177
-msgid "Payment channel"
-msgstr ""
-
-#: adapters/hejazer-kafela/ReceiptAdapter.php:144 adapters/hejazer-kafela/pro/PaymentAdapter.php:184
-msgid "Transaction ID"
-msgstr ""
-
-#: adapters/hejazer-kafela/ReceiptAdapter.php:149 adapters/hejazer-kafela/pro/PaymentAdapter.php:164
-msgid "Date"
-msgstr ""
-
-#: adapters/hejazer-kafela/SettingsAdapter.php:33
-msgid "Agency settings"
-msgstr ""
-
-#: adapters/hejazer-kafela/SettingsAdapter.php:74
-msgid "Agency name · English"
-msgstr ""
-
-#: adapters/hejazer-kafela/SettingsAdapter.php:78
-msgid "Agency name · বাংলা"
-msgstr ""
-
-#: adapters/hejazer-kafela/SettingsAdapter.php:82
-msgid "Office phone"
-msgstr ""
-
-#: adapters/hejazer-kafela/SettingsAdapter.php:91
-msgid "Hajj / Umrah license number"
-msgstr ""
-
-#: adapters/hejazer-kafela/SettingsAdapter.php:95
-msgid "Logo (attachment id)"
-msgstr ""
-
-#: adapters/hejazer-kafela/SettingsAdapter.php:99
-msgid "Logo URL"
-msgstr ""
-
-#: adapters/hejazer-kafela/SettingsAdapter.php:103
-msgid "Send to"
-msgstr ""
-
-#: adapters/hejazer-kafela/SettingsAdapter.php:108
-msgid "Default country code"
-msgstr ""
-
-#: adapters/hejazer-kafela/SettingsAdapter.php:112
-msgid "Spam guard (submissions per hour)"
-msgstr ""
-
-#: adapters/hejazer-kafela/SettingsAdapter.php:118
-msgid "Delete everything on uninstall"
 msgstr ""
 
 #: adapters/hejazer-kafela/pro/DepartureAdapter.php:29
 msgid "Groups / departures (read only)"
 msgstr ""
 
-#: adapters/hejazer-kafela/pro/DepartureAdapter.php:30 adapters/hejazer-kafela/pro/LedgerAdapter.php:53 adapters/hejazer-kafela/pro/PaymentAdapter.php:59 adapters/hejazer-kafela/pro/PilgrimAdapter.php:29
+#: adapters/hejazer-kafela/pro/DepartureAdapter.php:30
+#: adapters/hejazer-kafela/pro/LedgerAdapter.php:53
+#: adapters/hejazer-kafela/pro/PaymentAdapter.php:59
+#: adapters/hejazer-kafela/pro/PilgrimAdapter.php:29
 msgid "Hejazer Kafela Pro"
 msgstr ""
 
@@ -400,7 +385,9 @@ msgstr ""
 msgid "Colour"
 msgstr ""
 
-#: adapters/hejazer-kafela/pro/DepartureAdapter.php:112 adapters/hejazer-kafela/pro/LedgerAdapter.php:135 adapters/hejazer-kafela/pro/PilgrimAdapter.php:90
+#: adapters/hejazer-kafela/pro/DepartureAdapter.php:112
+#: adapters/hejazer-kafela/pro/LedgerAdapter.php:135
+#: adapters/hejazer-kafela/pro/PilgrimAdapter.php:90
 msgid "Sort order"
 msgstr ""
 
@@ -412,7 +399,8 @@ msgstr ""
 msgid "Ledger row id"
 msgstr ""
 
-#: adapters/hejazer-kafela/pro/LedgerAdapter.php:125 adapters/hejazer-kafela/pro/PilgrimAdapter.php:70
+#: adapters/hejazer-kafela/pro/LedgerAdapter.php:125
+#: adapters/hejazer-kafela/pro/PilgrimAdapter.php:70
 msgid "Group"
 msgstr ""
 
@@ -460,8 +448,23 @@ msgstr ""
 msgid "Pilgrim (from the ledger row)"
 msgstr ""
 
+#: adapters/hejazer-kafela/pro/PaymentAdapter.php:164
+#: adapters/hejazer-kafela/ReceiptAdapter.php:149
+msgid "Date"
+msgstr ""
+
 #: adapters/hejazer-kafela/pro/PaymentAdapter.php:170
 msgid "Amount (BDT)"
+msgstr ""
+
+#: adapters/hejazer-kafela/pro/PaymentAdapter.php:177
+#: adapters/hejazer-kafela/ReceiptAdapter.php:139
+msgid "Payment channel"
+msgstr ""
+
+#: adapters/hejazer-kafela/pro/PaymentAdapter.php:184
+#: adapters/hejazer-kafela/ReceiptAdapter.php:144
+msgid "Transaction ID"
 msgstr ""
 
 #: adapters/hejazer-kafela/pro/PaymentAdapter.php:197
@@ -484,7 +487,8 @@ msgstr ""
 msgid "Received by"
 msgstr ""
 
-#: adapters/hejazer-kafela/pro/PaymentAdapter.php:205 adapters/hejazer-kafela/pro/PilgrimAdapter.php:98
+#: adapters/hejazer-kafela/pro/PaymentAdapter.php:205
+#: adapters/hejazer-kafela/pro/PilgrimAdapter.php:98
 msgid "Created (GMT)"
 msgstr ""
 
@@ -560,6 +564,62 @@ msgstr ""
 msgid "District"
 msgstr ""
 
+#: adapters/hejazer-kafela/ReceiptAdapter.php:64
+msgid "Receipts"
+msgstr ""
+
+#: adapters/hejazer-kafela/ReceiptAdapter.php:128
+msgid "Paid by"
+msgstr ""
+
+#: adapters/hejazer-kafela/ReceiptAdapter.php:133
+msgid "Amount received"
+msgstr ""
+
+#: adapters/hejazer-kafela/SettingsAdapter.php:33
+msgid "Agency settings"
+msgstr ""
+
+#: adapters/hejazer-kafela/SettingsAdapter.php:74
+msgid "Agency name · English"
+msgstr ""
+
+#: adapters/hejazer-kafela/SettingsAdapter.php:78
+msgid "Agency name · বাংলা"
+msgstr ""
+
+#: adapters/hejazer-kafela/SettingsAdapter.php:82
+msgid "Office phone"
+msgstr ""
+
+#: adapters/hejazer-kafela/SettingsAdapter.php:91
+msgid "Hajj / Umrah license number"
+msgstr ""
+
+#: adapters/hejazer-kafela/SettingsAdapter.php:95
+msgid "Logo (attachment id)"
+msgstr ""
+
+#: adapters/hejazer-kafela/SettingsAdapter.php:99
+msgid "Logo URL"
+msgstr ""
+
+#: adapters/hejazer-kafela/SettingsAdapter.php:103
+msgid "Send to"
+msgstr ""
+
+#: adapters/hejazer-kafela/SettingsAdapter.php:108
+msgid "Default country code"
+msgstr ""
+
+#: adapters/hejazer-kafela/SettingsAdapter.php:112
+msgid "Spam guard (submissions per hour)"
+msgstr ""
+
+#: adapters/hejazer-kafela/SettingsAdapter.php:118
+msgid "Delete everything on uninstall"
+msgstr ""
+
 #: src/Adapters/GenericPostAdapter.php:86
 msgid "Post types"
 msgstr ""
@@ -596,7 +656,10 @@ msgstr ""
 msgid "This device has no access to remove."
 msgstr ""
 
-#: src/Admin/Devices.php:152 src/Admin/Devices.php:192 src/Admin/SettingsPage.php:190 src/Admin/SettingsPage.php:220
+#: src/Admin/Devices.php:152
+#: src/Admin/Devices.php:192
+#: src/Admin/SettingsPage.php:190
+#: src/Admin/SettingsPage.php:220
 msgid "You do not have permission to do this."
 msgstr ""
 
@@ -608,23 +671,33 @@ msgstr ""
 msgid "An administrator removed this device and asked it to erase its local copy of the data."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:71 src/Admin/SettingsPage.php:72 src/Admin/SettingsPage.php:87
+#: src/Admin/SettingsPage.php:71
+#: src/Admin/SettingsPage.php:72
+#: src/Admin/SettingsPage.php:87
 msgid "Pressdock"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:81 src/Admin/SettingsPage.php:146 src/Admin/SettingsPage.php:491
+#: src/Admin/SettingsPage.php:81
+#: src/Admin/SettingsPage.php:146
+#: src/Admin/SettingsPage.php:491
 msgid "Dashboard"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:82 src/Admin/SettingsPage.php:492 src/Admin/SettingsPage.php:577 src/Admin/SettingsPage.php:837
+#: src/Admin/SettingsPage.php:82
+#: src/Admin/SettingsPage.php:492
+#: src/Admin/SettingsPage.php:577
+#: src/Admin/SettingsPage.php:837
 msgid "Data sources"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:83 src/Admin/SettingsPage.php:493
+#: src/Admin/SettingsPage.php:83
+#: src/Admin/SettingsPage.php:493
 msgid "Devices & activity"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:84 src/Admin/SettingsPage.php:147 src/Admin/SettingsPage.php:494
+#: src/Admin/SettingsPage.php:84
+#: src/Admin/SettingsPage.php:147
+#: src/Admin/SettingsPage.php:494
 msgid "Settings"
 msgstr ""
 
@@ -634,6 +707,7 @@ msgstr ""
 
 #. translators: %s: human time difference, e.g. "5 mins".
 #: src/Admin/SettingsPage.php:384
+#, php-format
 msgid "%s ago"
 msgstr ""
 
@@ -655,16 +729,19 @@ msgstr ""
 
 #. translators: %s: plugin version.
 #: src/Admin/SettingsPage.php:423
+#, php-format
 msgid "v%s"
 msgstr ""
 
 #. translators: %s: API version.
 #: src/Admin/SettingsPage.php:429
+#, php-format
 msgid "API %s"
 msgstr ""
 
 #. translators: 1: restored count, 2: failed count.
 #: src/Admin/SettingsPage.php:455
+#, php-format
 msgid "Undo finished: %1$d restored, %2$d failed."
 msgstr ""
 
@@ -702,6 +779,7 @@ msgstr ""
 
 #. translators: 1: entity types, 2: plugins.
 #: src/Admin/SettingsPage.php:580
+#, php-format
 msgid "%1$d entity type from %2$d plugin"
 msgid_plural "%1$d entity types from %2$d plugins"
 msgstr[0] ""
@@ -713,6 +791,7 @@ msgstr ""
 
 #. translators: %d: devices active in the last 7 days.
 #: src/Admin/SettingsPage.php:587
+#, php-format
 msgid "%d active in the last 7 days"
 msgstr ""
 
@@ -722,6 +801,7 @@ msgstr ""
 
 #. translators: %d: applied changes.
 #: src/Admin/SettingsPage.php:594
+#, php-format
 msgid "%d change applied"
 msgid_plural "%d changes applied"
 msgstr[0] ""
@@ -800,7 +880,9 @@ msgid "No plugin data is available yet. Activate a supported plugin or register 
 msgstr ""
 
 #. translators: 1: enabled count, 2: total count.
-#: src/Admin/SettingsPage.php:663 src/Admin/SettingsPage.php:861
+#: src/Admin/SettingsPage.php:663
+#: src/Admin/SettingsPage.php:861
+#, php-format
 msgid "%1$d of %2$d syncing"
 msgstr ""
 
@@ -846,6 +928,7 @@ msgstr ""
 
 #. translators: %d: number of entity types.
 #: src/Admin/SettingsPage.php:719
+#, php-format
 msgid "%d data source enabled"
 msgid_plural "%d data sources enabled"
 msgstr[0] ""
@@ -885,6 +968,7 @@ msgstr ""
 
 #. translators: %d: number of changes.
 #: src/Admin/SettingsPage.php:780
+#, php-format
 msgid "%d change"
 msgid_plural "%d changes"
 msgstr[0] ""
@@ -892,6 +976,7 @@ msgstr[1] ""
 
 #. translators: %d: number of conflicts.
 #: src/Admin/SettingsPage.php:786
+#, php-format
 msgid "%d conflict"
 msgid_plural "%d conflicts"
 msgstr[0] ""
@@ -913,7 +998,8 @@ msgstr ""
 msgid "No entities are registered."
 msgstr ""
 
-#: src/Admin/SettingsPage.php:848 src/Admin/SettingsPage.php:947
+#: src/Admin/SettingsPage.php:848
+#: src/Admin/SettingsPage.php:947
 msgid "Sync"
 msgstr ""
 
@@ -925,7 +1011,8 @@ msgstr ""
 msgid "Key"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:851 src/Admin/SettingsPage.php:950
+#: src/Admin/SettingsPage.php:851
+#: src/Admin/SettingsPage.php:950
 msgid "Fields"
 msgstr ""
 
@@ -995,6 +1082,7 @@ msgstr ""
 
 #. translators: 1: chosen custom fields, 2: available custom fields.
 #: src/Admin/SettingsPage.php:1000
+#, php-format
 msgid "Custom fields: %1$d of %2$d selected"
 msgstr ""
 
@@ -1056,6 +1144,7 @@ msgstr ""
 
 #. translators: %s: device name.
 #: src/Admin/SettingsPage.php:1094
+#, php-format
 msgid "Remove access for \"%s\"? It can no longer sync. Data already downloaded stays on the device."
 msgstr ""
 
@@ -1065,6 +1154,7 @@ msgstr ""
 
 #. translators: %s: device name.
 #: src/Admin/SettingsPage.php:1099
+#, php-format
 msgid "Remove access for \"%s\" and erase its local data? Changes it has not uploaded yet are lost. The erase happens when the app is next opened online."
 msgstr ""
 
@@ -1074,6 +1164,7 @@ msgstr ""
 
 #. translators: %s: device name.
 #: src/Admin/SettingsPage.php:1105
+#, php-format
 msgid "Keep the local data on \"%s\"? Its access stays removed."
 msgstr ""
 
@@ -1093,7 +1184,8 @@ msgstr ""
 msgid "Device"
 msgstr ""
 
-#: src/Admin/SettingsPage.php:1146 src/Admin/SettingsPage.php:1203
+#: src/Admin/SettingsPage.php:1146
+#: src/Admin/SettingsPage.php:1203
 msgid "User"
 msgstr ""
 
@@ -1111,6 +1203,7 @@ msgstr ""
 
 #. translators: %d: days snapshots are kept.
 #: src/Admin/SettingsPage.php:1189
+#, php-format
 msgid "Each upload from a device is one batch. \"Undo\" restores every record the batch changed, using snapshots kept for %d days."
 msgstr ""
 

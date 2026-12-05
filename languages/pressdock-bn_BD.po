@@ -1,0 +1,1337 @@
+# Bengali (Bangladesh) translation for Pressdock Connector.
+# This file is distributed under the GPLv2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Pressdock Connector 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/pressdock\n"
+"Language: bn_BD\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Domain: pressdock\n"
+
+#. Plugin Name of the plugin
+#: pressdock.php
+msgid "Pressdock Connector – Offline Data Sync"
+msgstr "Pressdock Connector – অফলাইন ডেটা সিঙ্ক"
+
+#. Plugin URI of the plugin
+#: pressdock.php
+msgid "https://thereadscope.com/pressdock"
+msgstr ""
+
+#. Description of the plugin
+#: pressdock.php
+msgid "Adapter-based REST sync API for the Pressdock desktop app. Pull, create, edit and delete plugin data offline, then sync it safely."
+msgstr "Pressdock অ্যাপের জন্য adapter-ভিত্তিক REST সিঙ্ক API। প্লাগিনের ডেটা অফলাইনে নামান, তৈরি করুন, সম্পাদনা ও মুছুন, তারপর নিরাপদে সিঙ্ক করুন।"
+
+#. Author of the plugin
+#: pressdock.php
+msgid "thereadscope"
+msgstr ""
+
+#. Author URI of the plugin
+#: pressdock.php
+msgid "https://thereadscope.com"
+msgstr ""
+
+#: adapters/core/PostAdapter.php:32
+msgid "Posts"
+msgstr "পোস্ট"
+
+#: adapters/core/PostAdapter.php:39
+msgid "WordPress core"
+msgstr "ওয়ার্ডপ্রেস কোর"
+
+#: adapters/core/PostAdapter.php:56
+#: src/Adapters/GenericPostAdapter.php:110
+msgid "Title"
+msgstr "শিরোনাম"
+
+#: adapters/core/PostAdapter.php:62
+#: src/Adapters/GenericPostAdapter.php:118
+msgid "Content"
+msgstr "কনটেন্ট"
+
+#: adapters/core/PostAdapter.php:67
+#: adapters/hejazer-kafela/InquiryAdapter.php:200
+#: adapters/hejazer-kafela/pro/DepartureAdapter.php:88
+#: src/Adapters/GenericPostAdapter.php:131
+#: src/Admin/SettingsPage.php:1149
+msgid "Status"
+msgstr "অবস্থা"
+
+#: adapters/hejazer-kafela/InquiryAdapter.php:54
+msgid "Inquiries"
+msgstr "জিজ্ঞাসা"
+
+#: adapters/hejazer-kafela/InquiryAdapter.php:55
+#: adapters/hejazer-kafela/PackageAdapter.php:66
+#: adapters/hejazer-kafela/ReceiptAdapter.php:65
+#: adapters/hejazer-kafela/SettingsAdapter.php:34
+msgid "Hejazer Kafela"
+msgstr "হেজাজের কাফেলা"
+
+#: adapters/hejazer-kafela/InquiryAdapter.php:117
+msgid "ID"
+msgstr "আইডি"
+
+#: adapters/hejazer-kafela/InquiryAdapter.php:122
+#: adapters/hejazer-kafela/ReceiptAdapter.php:161
+msgid "Date (GMT)"
+msgstr "তারিখ (GMT)"
+
+#: adapters/hejazer-kafela/InquiryAdapter.php:127
+#: adapters/hejazer-kafela/pro/DepartureAdapter.php:74
+#: adapters/hejazer-kafela/pro/LedgerAdapter.php:127
+#: adapters/hejazer-kafela/pro/PilgrimAdapter.php:72
+msgid "Name"
+msgstr "নাম"
+
+#: adapters/hejazer-kafela/InquiryAdapter.php:133
+#: adapters/hejazer-kafela/PackageAdapter.php:227
+msgid "Phone"
+msgstr "ফোন"
+
+#: adapters/hejazer-kafela/InquiryAdapter.php:139
+#: adapters/hejazer-kafela/PackageAdapter.php:228
+#: adapters/hejazer-kafela/SettingsAdapter.php:86
+msgid "WhatsApp"
+msgstr "হোয়াটসঅ্যাপ"
+
+#: adapters/hejazer-kafela/InquiryAdapter.php:144
+msgid "City"
+msgstr "শহর"
+
+#: adapters/hejazer-kafela/InquiryAdapter.php:149
+msgid "Share"
+msgstr "শেয়ার"
+
+#: adapters/hejazer-kafela/InquiryAdapter.php:154
+msgid "Adults"
+msgstr "প্রাপ্তবয়স্ক"
+
+#: adapters/hejazer-kafela/InquiryAdapter.php:160
+msgid "Children"
+msgstr "শিশু"
+
+#: adapters/hejazer-kafela/InquiryAdapter.php:166
+msgid "Infants"
+msgstr "নবজাতক"
+
+#: adapters/hejazer-kafela/InquiryAdapter.php:172
+msgid "Trip Type"
+msgstr "যাত্রার ধরন"
+
+#: adapters/hejazer-kafela/InquiryAdapter.php:177
+#: adapters/hejazer-kafela/pro/LedgerAdapter.php:132
+#: adapters/hejazer-kafela/pro/PaymentAdapter.php:191
+#: adapters/hejazer-kafela/ReceiptAdapter.php:156
+msgid "Note"
+msgstr "নোট"
+
+#: adapters/hejazer-kafela/InquiryAdapter.php:183
+msgid "Package ID"
+msgstr "প্যাকেজ আইডি"
+
+#: adapters/hejazer-kafela/InquiryAdapter.php:189
+#: adapters/hejazer-kafela/pro/DepartureAdapter.php:85
+msgid "Package ID (Kafela string)"
+msgstr "প্যাকেজ আইডি (কাফেলা স্ট্রিং)"
+
+#: adapters/hejazer-kafela/InquiryAdapter.php:195
+msgid "Package Title"
+msgstr "প্যাকেজের শিরোনাম"
+
+#: adapters/hejazer-kafela/InquiryAdapter.php:206
+msgid "Replied"
+msgstr "উত্তর দেওয়া হয়েছে"
+
+#: adapters/hejazer-kafela/InquiryAdapter.php:210
+#: adapters/hejazer-kafela/ReceiptAdapter.php:166
+msgid "Demo"
+msgstr "ডেমো"
+
+#: adapters/hejazer-kafela/InquiryAdapter.php:215
+msgid "Ref"
+msgstr "রেফ"
+
+#: adapters/hejazer-kafela/PackageAdapter.php:65
+msgid "Umrah packages"
+msgstr "উমরাহ প্যাকেজ"
+
+#: adapters/hejazer-kafela/PackageAdapter.php:176
+msgid "Package id"
+msgstr "প্যাকেজ আইডি"
+
+#: adapters/hejazer-kafela/PackageAdapter.php:183
+msgid "Position"
+msgstr "অবস্থান"
+
+#: adapters/hejazer-kafela/PackageAdapter.php:188
+msgid "Published"
+msgstr "প্রকাশিত"
+
+#: adapters/hejazer-kafela/PackageAdapter.php:191
+msgid "Package name"
+msgstr "প্যাকেজের নাম"
+
+#: adapters/hejazer-kafela/PackageAdapter.php:192
+msgid "Eyebrow"
+msgstr "উপরের ছোট লেখা"
+
+#: adapters/hejazer-kafela/PackageAdapter.php:193
+msgid "Flight direction"
+msgstr "ফ্লাইটের দিক"
+
+#: adapters/hejazer-kafela/PackageAdapter.php:194
+msgid "Group note"
+msgstr "গ্রুপ নোট"
+
+#: adapters/hejazer-kafela/PackageAdapter.php:195
+msgid "Total days"
+msgstr "মোট দিন"
+
+#: adapters/hejazer-kafela/PackageAdapter.php:196
+msgid "Makkah nights"
+msgstr "মক্কায় রাত"
+
+#: adapters/hejazer-kafela/PackageAdapter.php:197
+msgid "Madinah nights"
+msgstr "মদিনায় রাত"
+
+#: adapters/hejazer-kafela/PackageAdapter.php:198
+msgid "Departure month"
+msgstr "যাত্রার মাস"
+
+#: adapters/hejazer-kafela/PackageAdapter.php:201
+msgid "Ramadan departure"
+msgstr "রমজানে যাত্রা"
+
+#: adapters/hejazer-kafela/PackageAdapter.php:203
+msgid "Makkah hotel"
+msgstr "মক্কার হোটেল"
+
+#: adapters/hejazer-kafela/PackageAdapter.php:204
+msgid "Makkah: or similar"
+msgstr "মক্কা: বা সমমানের"
+
+#: adapters/hejazer-kafela/PackageAdapter.php:205
+msgid "Makkah stars"
+msgstr "মক্কার হোটেলের তারকা"
+
+#: adapters/hejazer-kafela/PackageAdapter.php:206
+msgid "Distance to the Haram (m)"
+msgstr "হারাম থেকে দূরত্ব (মি)"
+
+#: adapters/hejazer-kafela/PackageAdapter.php:207
+msgid "Madinah hotel"
+msgstr "মদিনার হোটেল"
+
+#: adapters/hejazer-kafela/PackageAdapter.php:208
+msgid "Madinah: or similar"
+msgstr "মদিনা: বা সমমানের"
+
+#: adapters/hejazer-kafela/PackageAdapter.php:209
+msgid "Madinah stars"
+msgstr "মদিনার হোটেলের তারকা"
+
+#: adapters/hejazer-kafela/PackageAdapter.php:210
+msgid "Distance to the Prophet's Mosque (m)"
+msgstr "মসজিদে নববী থেকে দূরত্ব (মি)"
+
+#: adapters/hejazer-kafela/PackageAdapter.php:213
+msgid "Prices per person (BDT)"
+msgstr "জনপ্রতি দাম (টাকা)"
+
+#: adapters/hejazer-kafela/PackageAdapter.php:216
+msgid "Food note"
+msgstr "খাবারের নোট"
+
+#: adapters/hejazer-kafela/PackageAdapter.php:217
+msgid "Included"
+msgstr "অন্তর্ভুক্ত"
+
+#: adapters/hejazer-kafela/PackageAdapter.php:218
+msgid "Not included"
+msgstr "অন্তর্ভুক্ত নয়"
+
+#: adapters/hejazer-kafela/PackageAdapter.php:219
+msgid "Day by day"
+msgstr "দিনভিত্তিক সূচি"
+
+#: adapters/hejazer-kafela/PackageAdapter.php:220
+msgid "Documents"
+msgstr "কাগজপত্র"
+
+#: adapters/hejazer-kafela/PackageAdapter.php:223
+msgid "Cancellation"
+msgstr "বাতিলের নিয়ম"
+
+#: adapters/hejazer-kafela/PackageAdapter.php:226
+msgid "Agency name"
+msgstr "এজেন্সির নাম"
+
+#: adapters/hejazer-kafela/PackageAdapter.php:231
+msgid "Demo row"
+msgstr "ডেমো সারি"
+
+#: adapters/hejazer-kafela/PackageAdapter.php:236
+#: adapters/hejazer-kafela/pro/DepartureAdapter.php:110
+#: adapters/hejazer-kafela/pro/PilgrimAdapter.php:86
+msgid "Bangla overlay"
+msgstr "বাংলা সংস্করণ"
+
+#: adapters/hejazer-kafela/pro/DepartureAdapter.php:29
+msgid "Groups / departures (read only)"
+msgstr "গ্রুপ / যাত্রা (শুধু দেখা)"
+
+#: adapters/hejazer-kafela/pro/DepartureAdapter.php:30
+#: adapters/hejazer-kafela/pro/LedgerAdapter.php:53
+#: adapters/hejazer-kafela/pro/PaymentAdapter.php:59
+#: adapters/hejazer-kafela/pro/PilgrimAdapter.php:29
+msgid "Hejazer Kafela Pro"
+msgstr "হেজাজের কাফেলা Pro"
+
+#: adapters/hejazer-kafela/pro/DepartureAdapter.php:75
+msgid "Name (বাংলা)"
+msgstr "নাম (বাংলা)"
+
+#: adapters/hejazer-kafela/pro/DepartureAdapter.php:76
+msgid "Type"
+msgstr "ধরন"
+
+#: adapters/hejazer-kafela/pro/DepartureAdapter.php:80
+msgid "Package"
+msgstr "প্যাকেজ"
+
+#: adapters/hejazer-kafela/pro/DepartureAdapter.php:89
+msgid "Leaves"
+msgstr "যাত্রা"
+
+#: adapters/hejazer-kafela/pro/DepartureAdapter.php:90
+msgid "Returns"
+msgstr "ফেরা"
+
+#: adapters/hejazer-kafela/pro/DepartureAdapter.php:91
+msgid "Route"
+msgstr "রুট"
+
+#: adapters/hejazer-kafela/pro/DepartureAdapter.php:92
+msgid "Origin airport"
+msgstr "যাত্রার বিমানবন্দর"
+
+#: adapters/hejazer-kafela/pro/DepartureAdapter.php:93
+msgid "Airline"
+msgstr "এয়ারলাইন"
+
+#: adapters/hejazer-kafela/pro/DepartureAdapter.php:94
+msgid "Flight"
+msgstr "ফ্লাইট"
+
+#: adapters/hejazer-kafela/pro/DepartureAdapter.php:95
+msgid "Seats"
+msgstr "আসন"
+
+#: adapters/hejazer-kafela/pro/DepartureAdapter.php:96
+msgid "Held seats"
+msgstr "আটকে রাখা আসন"
+
+#: adapters/hejazer-kafela/pro/DepartureAdapter.php:97
+msgid "Saudi company"
+msgstr "সৌদি কোম্পানি"
+
+#: adapters/hejazer-kafela/pro/DepartureAdapter.php:98
+msgid "Program"
+msgstr "প্রোগ্রাম"
+
+#: adapters/hejazer-kafela/pro/DepartureAdapter.php:99
+msgid "Group leader"
+msgstr "গ্রুপ লিডার"
+
+#: adapters/hejazer-kafela/pro/DepartureAdapter.php:100
+msgid "Leader phone"
+msgstr "লিডারের ফোন"
+
+#: adapters/hejazer-kafela/pro/DepartureAdapter.php:101
+msgid "Guide"
+msgstr "গাইড"
+
+#: adapters/hejazer-kafela/pro/DepartureAdapter.php:102
+msgid "Guide phone"
+msgstr "গাইডের ফোন"
+
+#: adapters/hejazer-kafela/pro/DepartureAdapter.php:103
+msgid "Visa opens"
+msgstr "ভিসা খোলার তারিখ"
+
+#: adapters/hejazer-kafela/pro/DepartureAdapter.php:104
+msgid "Visa last day"
+msgstr "ভিসার শেষ দিন"
+
+#: adapters/hejazer-kafela/pro/DepartureAdapter.php:105
+msgid "Last entry"
+msgstr "শেষ প্রবেশ"
+
+#: adapters/hejazer-kafela/pro/DepartureAdapter.php:106
+msgid "Last departure"
+msgstr "শেষ প্রস্থান"
+
+#: adapters/hejazer-kafela/pro/DepartureAdapter.php:107
+msgid "Colour"
+msgstr "রং"
+
+#: adapters/hejazer-kafela/pro/DepartureAdapter.php:112
+#: adapters/hejazer-kafela/pro/LedgerAdapter.php:135
+#: adapters/hejazer-kafela/pro/PilgrimAdapter.php:90
+msgid "Sort order"
+msgstr "ক্রম"
+
+#: adapters/hejazer-kafela/pro/LedgerAdapter.php:52
+msgid "Pilgrim ledger (read only)"
+msgstr "হাজি খতিয়ান (শুধু দেখা)"
+
+#: adapters/hejazer-kafela/pro/LedgerAdapter.php:124
+msgid "Ledger row id"
+msgstr "খতিয়ান সারির আইডি"
+
+#: adapters/hejazer-kafela/pro/LedgerAdapter.php:125
+#: adapters/hejazer-kafela/pro/PilgrimAdapter.php:70
+msgid "Group"
+msgstr "গ্রুপ"
+
+#: adapters/hejazer-kafela/pro/LedgerAdapter.php:126
+msgid "Pilgrim"
+msgstr "হাজি"
+
+#: adapters/hejazer-kafela/pro/LedgerAdapter.php:128
+msgid "Due (BDT)"
+msgstr "বাকি (টাকা)"
+
+#: adapters/hejazer-kafela/pro/LedgerAdapter.php:129
+msgid "Paid (BDT, from payments)"
+msgstr "পরিশোধিত (টাকা, পেমেন্ট থেকে)"
+
+#: adapters/hejazer-kafela/pro/LedgerAdapter.php:130
+msgid "Last channel"
+msgstr "শেষ মাধ্যম"
+
+#: adapters/hejazer-kafela/pro/LedgerAdapter.php:131
+msgid "Last transaction id"
+msgstr "শেষ লেনদেন আইডি"
+
+#: adapters/hejazer-kafela/pro/LedgerAdapter.php:133
+msgid "USD note"
+msgstr "ডলার নোট"
+
+#: adapters/hejazer-kafela/pro/LedgerAdapter.php:134
+msgid "SAR note"
+msgstr "রিয়াল নোট"
+
+#: adapters/hejazer-kafela/pro/PaymentAdapter.php:58
+msgid "Payments & receipts"
+msgstr "পেমেন্ট ও রসিদ"
+
+#: adapters/hejazer-kafela/pro/PaymentAdapter.php:156
+msgid "Ledger row"
+msgstr "খতিয়ান সারি"
+
+#: adapters/hejazer-kafela/pro/PaymentAdapter.php:160
+msgid "Group (from the ledger row)"
+msgstr "গ্রুপ (খতিয়ান সারি থেকে)"
+
+#: adapters/hejazer-kafela/pro/PaymentAdapter.php:161
+msgid "Pilgrim (from the ledger row)"
+msgstr "হাজি (খতিয়ান সারি থেকে)"
+
+#: adapters/hejazer-kafela/pro/PaymentAdapter.php:164
+#: adapters/hejazer-kafela/ReceiptAdapter.php:149
+msgid "Date"
+msgstr "তারিখ"
+
+#: adapters/hejazer-kafela/pro/PaymentAdapter.php:170
+msgid "Amount (BDT)"
+msgstr "পরিমাণ (টাকা)"
+
+#: adapters/hejazer-kafela/pro/PaymentAdapter.php:177
+#: adapters/hejazer-kafela/ReceiptAdapter.php:139
+msgid "Payment channel"
+msgstr "পেমেন্টের মাধ্যম"
+
+#: adapters/hejazer-kafela/pro/PaymentAdapter.php:184
+#: adapters/hejazer-kafela/ReceiptAdapter.php:144
+msgid "Transaction ID"
+msgstr "লেনদেন আইডি"
+
+#: adapters/hejazer-kafela/pro/PaymentAdapter.php:197
+msgid "Accept more than the balance"
+msgstr "বাকির চেয়ে বেশি নিন"
+
+#: adapters/hejazer-kafela/pro/PaymentAdapter.php:201
+msgid "Receipt number"
+msgstr "রসিদ নম্বর"
+
+#: adapters/hejazer-kafela/pro/PaymentAdapter.php:202
+msgid "Opening balance"
+msgstr "প্রারম্ভিক বাকি"
+
+#: adapters/hejazer-kafela/pro/PaymentAdapter.php:203
+msgid "Received by (user id)"
+msgstr "গ্রহণকারী (ইউজার আইডি)"
+
+#: adapters/hejazer-kafela/pro/PaymentAdapter.php:204
+msgid "Received by"
+msgstr "গ্রহণকারী"
+
+#: adapters/hejazer-kafela/pro/PaymentAdapter.php:205
+#: adapters/hejazer-kafela/pro/PilgrimAdapter.php:98
+msgid "Created (GMT)"
+msgstr "তৈরি (GMT)"
+
+#: adapters/hejazer-kafela/pro/PaymentAdapter.php:208
+msgid "Voided"
+msgstr "বাতিল"
+
+#: adapters/hejazer-kafela/pro/PaymentAdapter.php:213
+msgid "Void reason"
+msgstr "বাতিলের কারণ"
+
+#: adapters/hejazer-kafela/pro/PaymentAdapter.php:217
+msgid "Voided at (GMT)"
+msgstr "বাতিলের সময় (GMT)"
+
+#: adapters/hejazer-kafela/pro/PaymentAdapter.php:218
+msgid "Voided by (user id)"
+msgstr "বাতিলকারী (ইউজার আইডি)"
+
+#: adapters/hejazer-kafela/pro/PilgrimAdapter.php:28
+msgid "Pilgrims (read only)"
+msgstr "হাজি (শুধু দেখা)"
+
+#: adapters/hejazer-kafela/pro/PilgrimAdapter.php:73
+msgid "Gender"
+msgstr "লিঙ্গ"
+
+#: adapters/hejazer-kafela/pro/PilgrimAdapter.php:74
+msgid "Date of birth"
+msgstr "জন্মতারিখ"
+
+#: adapters/hejazer-kafela/pro/PilgrimAdapter.php:75
+msgid "Passport number"
+msgstr "পাসপোর্ট নম্বর"
+
+#: adapters/hejazer-kafela/pro/PilgrimAdapter.php:76
+msgid "Passport expires"
+msgstr "পাসপোর্টের মেয়াদ"
+
+#: adapters/hejazer-kafela/pro/PilgrimAdapter.php:77
+msgid "Room share"
+msgstr "রুম শেয়ার"
+
+#: adapters/hejazer-kafela/pro/PilgrimAdapter.php:78
+msgid "Family"
+msgstr "পরিবার"
+
+#: adapters/hejazer-kafela/pro/PilgrimAdapter.php:79
+msgid "Family link"
+msgstr "পারিবারিক সম্পর্ক"
+
+#: adapters/hejazer-kafela/pro/PilgrimAdapter.php:80
+msgid "Visa status"
+msgstr "ভিসার অবস্থা"
+
+#: adapters/hejazer-kafela/pro/PilgrimAdapter.php:81
+msgid "Biometric"
+msgstr "বায়োমেট্রিক"
+
+#: adapters/hejazer-kafela/pro/PilgrimAdapter.php:82
+msgid "Vaccine"
+msgstr "টিকা"
+
+#: adapters/hejazer-kafela/pro/PilgrimAdapter.php:83
+msgid "Insurance"
+msgstr "বিমা"
+
+#: adapters/hejazer-kafela/pro/PilgrimAdapter.php:94
+msgid "Agent id (Pro agent)"
+msgstr "এজেন্ট আইডি (Pro এজেন্ট)"
+
+#: adapters/hejazer-kafela/pro/PilgrimAdapter.php:97
+msgid "District"
+msgstr "জেলা"
+
+#: adapters/hejazer-kafela/ReceiptAdapter.php:64
+msgid "Receipts"
+msgstr "রসিদ"
+
+#: adapters/hejazer-kafela/ReceiptAdapter.php:128
+msgid "Paid by"
+msgstr "পরিশোধকারী"
+
+#: adapters/hejazer-kafela/ReceiptAdapter.php:133
+msgid "Amount received"
+msgstr "প্রাপ্ত পরিমাণ"
+
+#: adapters/hejazer-kafela/SettingsAdapter.php:33
+msgid "Agency settings"
+msgstr "এজেন্সির সেটিংস"
+
+#: adapters/hejazer-kafela/SettingsAdapter.php:74
+msgid "Agency name · English"
+msgstr "এজেন্সির নাম · ইংরেজি"
+
+#: adapters/hejazer-kafela/SettingsAdapter.php:78
+msgid "Agency name · বাংলা"
+msgstr "এজেন্সির নাম · বাংলা"
+
+#: adapters/hejazer-kafela/SettingsAdapter.php:82
+msgid "Office phone"
+msgstr "অফিসের ফোন"
+
+#: adapters/hejazer-kafela/SettingsAdapter.php:91
+msgid "Hajj / Umrah license number"
+msgstr "হজ / উমরাহ লাইসেন্স নম্বর"
+
+#: adapters/hejazer-kafela/SettingsAdapter.php:95
+msgid "Logo (attachment id)"
+msgstr "লোগো (অ্যাটাচমেন্ট আইডি)"
+
+#: adapters/hejazer-kafela/SettingsAdapter.php:99
+msgid "Logo URL"
+msgstr "লোগোর URL"
+
+#: adapters/hejazer-kafela/SettingsAdapter.php:103
+msgid "Send to"
+msgstr "পাঠানোর ঠিকানা"
+
+#: adapters/hejazer-kafela/SettingsAdapter.php:108
+msgid "Default country code"
+msgstr "ডিফল্ট দেশের কোড"
+
+#: adapters/hejazer-kafela/SettingsAdapter.php:112
+msgid "Spam guard (submissions per hour)"
+msgstr "স্প্যাম রোধ (ঘণ্টায় জমা)"
+
+#: adapters/hejazer-kafela/SettingsAdapter.php:118
+msgid "Delete everything on uninstall"
+msgstr "আনইনস্টলে সব মুছুন"
+
+#: src/Adapters/GenericPostAdapter.php:86
+msgid "Post types"
+msgstr "পোস্ট টাইপ"
+
+#: src/Adapters/GenericPostAdapter.php:125
+msgid "Excerpt"
+msgstr "সারাংশ"
+
+#: src/Adapters/GenericPostAdapter.php:137
+msgid "Slug"
+msgstr "স্লাগ"
+
+#: src/Adapters/GenericPostAdapter.php:144
+msgid "Parent"
+msgstr "প্যারেন্ট"
+
+#: src/Adapters/GenericPostAdapter.php:152
+msgid "Order"
+msgstr "ক্রম"
+
+#: src/Adapters/GenericPostAdapter.php:159
+msgid "Featured image"
+msgstr "ফিচার্ড ছবি"
+
+#: src/Admin/Devices.php:44
+msgid "Browser session"
+msgstr "ব্রাউজার সেশন"
+
+#: src/Admin/Devices.php:51
+msgid "Application Password"
+msgstr "অ্যাপ্লিকেশন পাসওয়ার্ড"
+
+#: src/Admin/Devices.php:149
+msgid "This device has no access to remove."
+msgstr "এই ডিভাইসের সরানোর মতো কোনো অ্যাক্সেস নেই।"
+
+#: src/Admin/Devices.php:152
+#: src/Admin/Devices.php:192
+#: src/Admin/SettingsPage.php:190
+#: src/Admin/SettingsPage.php:220
+msgid "You do not have permission to do this."
+msgstr "এটি করার অনুমতি আপনার নেই।"
+
+#: src/Admin/Devices.php:189
+msgid "The device already received the erase order."
+msgstr "ডিভাইসটি মুছে ফেলার নির্দেশ আগেই পেয়েছে।"
+
+#: src/Admin/Devices.php:257
+msgid "An administrator removed this device and asked it to erase its local copy of the data."
+msgstr "একজন অ্যাডমিনিস্ট্রেটর এই ডিভাইসটি সরিয়েছেন এবং ডেটার লোকাল কপি মুছে ফেলতে বলেছেন।"
+
+#: src/Admin/SettingsPage.php:71
+#: src/Admin/SettingsPage.php:72
+#: src/Admin/SettingsPage.php:87
+msgid "Pressdock"
+msgstr "Pressdock"
+
+#: src/Admin/SettingsPage.php:81
+#: src/Admin/SettingsPage.php:146
+#: src/Admin/SettingsPage.php:491
+msgid "Dashboard"
+msgstr "ড্যাশবোর্ড"
+
+#: src/Admin/SettingsPage.php:82
+#: src/Admin/SettingsPage.php:492
+#: src/Admin/SettingsPage.php:577
+#: src/Admin/SettingsPage.php:837
+msgid "Data sources"
+msgstr "ডেটার উৎস"
+
+#: src/Admin/SettingsPage.php:83
+#: src/Admin/SettingsPage.php:493
+msgid "Devices & activity"
+msgstr "ডিভাইস ও কার্যক্রম"
+
+#: src/Admin/SettingsPage.php:84
+#: src/Admin/SettingsPage.php:147
+#: src/Admin/SettingsPage.php:494
+msgid "Settings"
+msgstr "সেটিংস"
+
+#: src/Admin/SettingsPage.php:301
+msgid "Other"
+msgstr "অন্যান্য"
+
+#. translators: %s: human time difference, e.g. "5 mins".
+#: src/Admin/SettingsPage.php:384
+#, php-format
+msgid "%s ago"
+msgstr "%s আগে"
+
+#: src/Admin/SettingsPage.php:412
+msgid "Pressdock Connector"
+msgstr "Pressdock Connector"
+
+#: src/Admin/SettingsPage.php:413
+msgid "Work on your WordPress plugin data offline in the Pressdock app — then sync it back safely."
+msgstr "Pressdock অ্যাপে আপনার ওয়ার্ডপ্রেস প্লাগিনের ডেটা নিয়ে অফলাইনে কাজ করুন — তারপর নিরাপদে সিঙ্ক করুন।"
+
+#: src/Admin/SettingsPage.php:418
+msgid "Ready to connect"
+msgstr "যুক্ত করার জন্য প্রস্তুত"
+
+#: src/Admin/SettingsPage.php:418
+msgid "Needs attention"
+msgstr "মনোযোগ দরকার"
+
+#. translators: %s: plugin version.
+#: src/Admin/SettingsPage.php:423
+#, php-format
+msgid "v%s"
+msgstr "v%s"
+
+#. translators: %s: API version.
+#: src/Admin/SettingsPage.php:429
+#, php-format
+msgid "API %s"
+msgstr "API %s"
+
+#. translators: 1: restored count, 2: failed count.
+#: src/Admin/SettingsPage.php:455
+#, php-format
+msgid "Undo finished: %1$d restored, %2$d failed."
+msgstr "Undo শেষ: %1$dটি ফেরত এসেছে, %2$dটি ব্যর্থ।"
+
+#: src/Admin/SettingsPage.php:463
+msgid "Access removed. The device can no longer read or change data on this site."
+msgstr "অ্যাক্সেস সরানো হয়েছে। ডিভাইসটি আর এই সাইটের ডেটা পড়তে বা বদলাতে পারবে না।"
+
+#: src/Admin/SettingsPage.php:464
+msgid "Access removed. The app erases its local data the next time it is opened with an internet connection."
+msgstr "অ্যাক্সেস সরানো হয়েছে। পরের বার ইন্টারনেটসহ খোলা হলে অ্যাপটি তার লোকাল ডেটা মুছে ফেলবে।"
+
+#: src/Admin/SettingsPage.php:465
+msgid "Erase cancelled. The device still has no access."
+msgstr "মুছে ফেলা বাতিল হয়েছে। ডিভাইসটির এখনো অ্যাক্সেস নেই।"
+
+#: src/Admin/SettingsPage.php:466
+msgid "The device was not changed. It may have been removed already, or the erase order was already received."
+msgstr "ডিভাইসে কোনো পরিবর্তন হয়নি। হয়তো এটি আগেই সরানো হয়েছে, অথবা মুছে ফেলার নির্দেশ আগেই পৌঁছেছে।"
+
+#: src/Admin/SettingsPage.php:477
+msgid "Settings saved."
+msgstr "সেটিংস সংরক্ষিত হয়েছে।"
+
+#: src/Admin/SettingsPage.php:496
+msgid "Pressdock sections"
+msgstr "Pressdock-এর অংশ"
+
+#: src/Admin/SettingsPage.php:544
+msgid "Copy"
+msgstr "কপি"
+
+#: src/Admin/SettingsPage.php:545
+msgid "Copied"
+msgstr "কপি হয়েছে"
+
+#. translators: 1: entity types, 2: plugins.
+#: src/Admin/SettingsPage.php:580
+#, php-format
+msgid "%1$d entity type from %2$d plugin"
+msgid_plural "%1$d entity types from %2$d plugins"
+msgstr[0] "%2$dটি প্লাগিন থেকে %1$dটি ডেটার ধরন"
+msgstr[1] "%2$dটি প্লাগিন থেকে %1$dটি ডেটার ধরন"
+
+#: src/Admin/SettingsPage.php:584
+msgid "Devices"
+msgstr "ডিভাইস"
+
+#. translators: %d: devices active in the last 7 days.
+#: src/Admin/SettingsPage.php:587
+#, php-format
+msgid "%d active in the last 7 days"
+msgstr "গত ৭ দিনে %dটি সক্রিয়"
+
+#: src/Admin/SettingsPage.php:591
+msgid "Syncs (7 days)"
+msgstr "সিঙ্ক (৭ দিন)"
+
+#. translators: %d: applied changes.
+#: src/Admin/SettingsPage.php:594
+#, php-format
+msgid "%d change applied"
+msgid_plural "%d changes applied"
+msgstr[0] "%dটি পরিবর্তন প্রয়োগ হয়েছে"
+msgstr[1] "%dটি পরিবর্তন প্রয়োগ হয়েছে"
+
+#: src/Admin/SettingsPage.php:598
+msgid "Conflicts (7 days)"
+msgstr "সংঘাত (৭ দিন)"
+
+#: src/Admin/SettingsPage.php:600
+msgid "Resolved in the app, nothing overwritten"
+msgstr "অ্যাপে মীমাংসা হয়েছে, কিছুই মুছে যায়নি"
+
+#: src/Admin/SettingsPage.php:600
+msgid "No edits collided"
+msgstr "কোনো সম্পাদনায় সংঘাত হয়নি"
+
+#: src/Admin/SettingsPage.php:610
+msgid "Connect a device"
+msgstr "ডিভাইস যুক্ত করুন"
+
+#: src/Admin/SettingsPage.php:615
+msgid "Create an Application Password"
+msgstr "একটি অ্যাপ্লিকেশন পাসওয়ার্ড তৈরি করুন"
+
+#: src/Admin/SettingsPage.php:616
+msgid "In your profile, name it after the device (e.g. \"Office laptop\"). Each device gets its own, so you can revoke one without touching the others."
+msgstr "আপনার প্রোফাইলে ডিভাইসের নামে এটি তৈরি করুন (যেমন \"অফিসের ল্যাপটপ\")। প্রতিটি ডিভাইস আলাদা পাসওয়ার্ড পায়, তাই অন্যগুলো না ছুঁয়ে একটি বাতিল করা যায়।"
+
+#: src/Admin/SettingsPage.php:618
+msgid "Create Application Password"
+msgstr "অ্যাপ্লিকেশন পাসওয়ার্ড তৈরি করুন"
+
+#: src/Admin/SettingsPage.php:622
+msgid "Open the Pressdock app"
+msgstr "Pressdock অ্যাপ খুলুন"
+
+#: src/Admin/SettingsPage.php:623
+msgid "The web app runs in any modern browser and can be installed like an app. This button fills in your site address and username for you; only the Application Password is left to paste."
+msgstr "ওয়েব অ্যাপটি যেকোনো আধুনিক ব্রাউজারে চলে এবং অ্যাপের মতো ইনস্টল করা যায়। এই বাটন আপনার সাইটের ঠিকানা ও ইউজারনেম বসিয়ে দেয়; শুধু অ্যাপ্লিকেশন পাসওয়ার্ড পেস্ট করা বাকি থাকে।"
+
+#: src/Admin/SettingsPage.php:625
+msgid "Open web app"
+msgstr "ওয়েব অ্যাপ খুলুন"
+
+#: src/Admin/SettingsPage.php:629
+msgid "Paste the Application Password and save"
+msgstr "অ্যাপ্লিকেশন পাসওয়ার্ড পেস্ট করে সংরক্ষণ করুন"
+
+#: src/Admin/SettingsPage.php:630
+msgid "Using the desktop app? Choose \"Connect a site\" and paste this link as the site address; it fills in the username too."
+msgstr "ডেস্কটপ অ্যাপ ব্যবহার করছেন? \"সাইট যুক্ত করুন\" বেছে নিয়ে সাইটের ঠিকানার ঘরে এই লিংক পেস্ট করুন; ইউজারনেমও বসে যাবে।"
+
+#: src/Admin/SettingsPage.php:632
+msgid "Connect link"
+msgstr "যুক্ত করার লিংক"
+
+#: src/Admin/SettingsPage.php:633
+msgid "Site URL"
+msgstr "সাইটের URL"
+
+#: src/Admin/SettingsPage.php:634
+msgid "Username"
+msgstr "ইউজারনেম"
+
+#: src/Admin/SettingsPage.php:644
+msgid "Connected plugins"
+msgstr "যুক্ত প্লাগিন"
+
+#: src/Admin/SettingsPage.php:645
+msgid "Manage"
+msgstr "পরিচালনা"
+
+#: src/Admin/SettingsPage.php:649
+msgid "No plugin data is available yet. Activate a supported plugin or register an adapter."
+msgstr "এখনো কোনো প্লাগিনের ডেটা নেই। সমর্থিত একটি প্লাগিন চালু করুন অথবা একটি adapter রেজিস্টার করুন।"
+
+#. translators: 1: enabled count, 2: total count.
+#: src/Admin/SettingsPage.php:663
+#: src/Admin/SettingsPage.php:861
+#, php-format
+msgid "%1$d of %2$d syncing"
+msgstr "%2$dটির মধ্যে %1$dটি সিঙ্ক হচ্ছে"
+
+#: src/Admin/SettingsPage.php:704
+msgid "Secure connection (HTTPS)"
+msgstr "নিরাপদ সংযোগ (HTTPS)"
+
+#: src/Admin/SettingsPage.php:704
+msgid "Passwords and data travel encrypted."
+msgstr "পাসওয়ার্ড ও ডেটা এনক্রিপ্টেড অবস্থায় যায়।"
+
+#: src/Admin/SettingsPage.php:706
+msgid "Local HTTP allowed"
+msgstr "লোকাল HTTP অনুমোদিত"
+
+#: src/Admin/SettingsPage.php:706
+msgid "Fine for a local test site. Use HTTPS on a live site."
+msgstr "লোকাল টেস্ট সাইটের জন্য ঠিক আছে। লাইভ সাইটে HTTPS ব্যবহার করুন।"
+
+#: src/Admin/SettingsPage.php:708
+msgid "HTTPS required"
+msgstr "HTTPS প্রয়োজন"
+
+#: src/Admin/SettingsPage.php:708
+msgid "The API refuses plain-HTTP connections. Enable HTTPS, or allow local HTTP in Settings on a development site."
+msgstr "API সাধারণ HTTP সংযোগ গ্রহণ করে না। HTTPS চালু করুন, অথবা ডেভেলপমেন্ট সাইটে সেটিংসে লোকাল HTTP অনুমোদন দিন।"
+
+#: src/Admin/SettingsPage.php:712
+msgid "Application Passwords available"
+msgstr "অ্যাপ্লিকেশন পাসওয়ার্ড চালু আছে"
+
+#: src/Admin/SettingsPage.php:712
+msgid "Devices sign in without your main password."
+msgstr "ডিভাইসগুলো আপনার মূল পাসওয়ার্ড ছাড়াই সাইন ইন করে।"
+
+#: src/Admin/SettingsPage.php:713
+msgid "Application Passwords unavailable"
+msgstr "অ্যাপ্লিকেশন পাসওয়ার্ড বন্ধ"
+
+#: src/Admin/SettingsPage.php:713
+msgid "They are turned off on this site (often by a security plugin or because HTTPS is missing)."
+msgstr "এই সাইটে এগুলো বন্ধ আছে (প্রায়ই কোনো সিকিউরিটি প্লাগিনের কারণে, অথবা HTTPS না থাকায়)।"
+
+#. translators: %d: number of entity types.
+#: src/Admin/SettingsPage.php:719
+#, php-format
+msgid "%d data source enabled"
+msgid_plural "%d data sources enabled"
+msgstr[0] "%dটি ডেটার উৎস চালু"
+msgstr[1] "%dটি ডেটার উৎস চালু"
+
+#: src/Admin/SettingsPage.php:720
+msgid "WordPress capabilities are still checked on every request."
+msgstr "প্রতিটি অনুরোধে ওয়ার্ডপ্রেসের অনুমতি তবুও যাচাই হয়।"
+
+#: src/Admin/SettingsPage.php:722
+msgid "No data source enabled"
+msgstr "কোনো ডেটার উৎস চালু নেই"
+
+#: src/Admin/SettingsPage.php:722
+msgid "Enable at least one in Data sources."
+msgstr "ডেটার উৎস পাতায় অন্তত একটি চালু করুন।"
+
+#: src/Admin/SettingsPage.php:733
+msgid "Connection health"
+msgstr "সংযোগের অবস্থা"
+
+#: src/Admin/SettingsPage.php:744
+msgid "API endpoint"
+msgstr "API এন্ডপয়েন্ট"
+
+#: src/Admin/SettingsPage.php:762
+msgid "Recent syncs"
+msgstr "সাম্প্রতিক সিঙ্ক"
+
+#: src/Admin/SettingsPage.php:763
+msgid "View all"
+msgstr "সব দেখুন"
+
+#: src/Admin/SettingsPage.php:766
+msgid "No sync yet. Changes made in the app show up here."
+msgstr "এখনো কোনো সিঙ্ক হয়নি। অ্যাপে করা পরিবর্তন এখানে দেখা যাবে।"
+
+#. translators: %d: number of changes.
+#: src/Admin/SettingsPage.php:780
+#, php-format
+msgid "%d change"
+msgid_plural "%d changes"
+msgstr[0] "%dটি পরিবর্তন"
+msgstr[1] "%dটি পরিবর্তন"
+
+#. translators: %d: number of conflicts.
+#: src/Admin/SettingsPage.php:786
+#, php-format
+msgid "%d conflict"
+msgid_plural "%d conflicts"
+msgstr[0] "%dটি সংঘাত"
+msgstr[1] "%dটি সংঘাত"
+
+#: src/Admin/SettingsPage.php:811
+msgid "Connect any plugin"
+msgstr "যেকোনো প্লাগিন যুক্ত করুন"
+
+#: src/Admin/SettingsPage.php:814
+msgid "Pressdock is universal: any plugin can expose its data with a small adapter that describes fields and maps reads and writes. Custom post types and custom tables have ready-made base classes."
+msgstr "Pressdock সর্বজনীন: যেকোনো প্লাগিন একটি ছোট adapter দিয়ে তার ডেটা দিতে পারে, যা ফিল্ডের বিবরণ দেয় আর পড়া-লেখা মিলিয়ে দেয়। কাস্টম পোস্ট টাইপ ও কাস্টম টেবিলের জন্য তৈরি base class আছে।"
+
+#: src/Admin/SettingsPage.php:840
+msgid "Choose which data the Pressdock app can see. Switching a source off hides it from every device; WordPress capabilities still decide what each user may read or change."
+msgstr "Pressdock অ্যাপ কোন ডেটা দেখতে পাবে তা বেছে নিন। কোনো উৎস বন্ধ করলে সব ডিভাইস থেকে তা লুকিয়ে যায়; প্রত্যেক ইউজার কী পড়তে বা বদলাতে পারবে, তা তবুও ওয়ার্ডপ্রেসের অনুমতিই ঠিক করে।"
+
+#: src/Admin/SettingsPage.php:843
+msgid "No entities are registered."
+msgstr "কোনো ডেটার ধরন রেজিস্টার করা নেই।"
+
+#: src/Admin/SettingsPage.php:848
+#: src/Admin/SettingsPage.php:947
+msgid "Sync"
+msgstr "সিঙ্ক"
+
+#: src/Admin/SettingsPage.php:849
+msgid "Data"
+msgstr "ডেটা"
+
+#: src/Admin/SettingsPage.php:850
+msgid "Key"
+msgstr "কী"
+
+#: src/Admin/SettingsPage.php:851
+#: src/Admin/SettingsPage.php:950
+msgid "Fields"
+msgstr "ফিল্ড"
+
+#: src/Admin/SettingsPage.php:852
+msgid "You can"
+msgstr "আপনি পারেন"
+
+#: src/Admin/SettingsPage.php:886
+msgid "no access"
+msgstr "অ্যাক্সেস নেই"
+
+#: src/Admin/SettingsPage.php:901
+msgid "Save data sources"
+msgstr "ডেটার উৎস সংরক্ষণ করুন"
+
+#: src/Admin/SettingsPage.php:920
+msgid "— do not sync —"
+msgstr "— সিঙ্ক করবেন না —"
+
+#: src/Admin/SettingsPage.php:921
+msgid "Text (one line)"
+msgstr "লেখা (এক লাইন)"
+
+#: src/Admin/SettingsPage.php:922
+msgid "Text (multi-line)"
+msgstr "লেখা (একাধিক লাইন)"
+
+#: src/Admin/SettingsPage.php:923
+msgid "HTML"
+msgstr "HTML"
+
+#: src/Admin/SettingsPage.php:924
+msgid "Whole number"
+msgstr "পূর্ণসংখ্যা"
+
+#: src/Admin/SettingsPage.php:925
+msgid "Number"
+msgstr "সংখ্যা"
+
+#: src/Admin/SettingsPage.php:926
+msgid "Yes / no"
+msgstr "হ্যাঁ / না"
+
+#: src/Admin/SettingsPage.php:927
+msgid "Date (YYYY-MM-DD)"
+msgstr "তারিখ (YYYY-MM-DD)"
+
+#: src/Admin/SettingsPage.php:936
+msgid "Add any post type"
+msgstr "যেকোনো পোস্ট টাইপ যোগ করুন"
+
+#: src/Admin/SettingsPage.php:939
+msgid "Sync a post type from any plugin or theme without code. Title, content, excerpt, status, slug, featured image and taxonomies are included automatically when the post type supports them. Choose extra custom fields below and how they should be edited."
+msgstr "কোড ছাড়াই যেকোনো প্লাগিন বা থিমের পোস্ট টাইপ সিঙ্ক করুন। পোস্ট টাইপ সমর্থন করলে শিরোনাম, কনটেন্ট, সারাংশ, অবস্থা, স্লাগ, ফিচার্ড ছবি ও ট্যাক্সোনমি নিজে থেকেই যুক্ত হয়। নিচে বাড়তি কাস্টম ফিল্ড আর সেগুলো কীভাবে সম্পাদনা হবে তা বেছে নিন।"
+
+#: src/Admin/SettingsPage.php:942
+msgid "No other post types found on this site."
+msgstr "এই সাইটে আর কোনো পোস্ট টাইপ পাওয়া যায়নি।"
+
+#: src/Admin/SettingsPage.php:948
+msgid "Post type"
+msgstr "পোস্ট টাইপ"
+
+#: src/Admin/SettingsPage.php:949
+msgid "Items"
+msgstr "আইটেম"
+
+#. translators: 1: chosen custom fields, 2: available custom fields.
+#: src/Admin/SettingsPage.php:1000
+#, php-format
+msgid "Custom fields: %1$d of %2$d selected"
+msgstr "কাস্টম ফিল্ড: %2$dটির মধ্যে %1$dটি নির্বাচিত"
+
+#: src/Admin/SettingsPage.php:1024
+msgid "✓ marks the suggested type. Fields that store lists or objects (serialized data) are hidden so they cannot be damaged."
+msgstr "✓ চিহ্ন প্রস্তাবিত ধরন দেখায়। যে ফিল্ডে তালিকা বা অবজেক্ট (serialized ডেটা) থাকে, সেগুলো লুকানো থাকে যাতে নষ্ট না হয়।"
+
+#: src/Admin/SettingsPage.php:1035
+msgid "Save post types"
+msgstr "পোস্ট টাইপ সংরক্ষণ করুন"
+
+#: src/Admin/SettingsPage.php:1036
+msgid "New post types appear in the app after its next sync. Each user still needs the normal WordPress permissions for that post type."
+msgstr "নতুন পোস্ট টাইপ অ্যাপের পরের সিঙ্কের পর দেখা যাবে। প্রত্যেক ইউজারের সেই পোস্ট টাইপের জন্য ওয়ার্ডপ্রেসের সাধারণ অনুমতি লাগবেই।"
+
+#: src/Admin/SettingsPage.php:1051
+msgid "view"
+msgstr "দেখা"
+
+#: src/Admin/SettingsPage.php:1052
+msgid "add"
+msgstr "যোগ"
+
+#: src/Admin/SettingsPage.php:1053
+msgid "edit"
+msgstr "সম্পাদনা"
+
+#: src/Admin/SettingsPage.php:1054
+msgid "delete"
+msgstr "মোছা"
+
+#: src/Admin/SettingsPage.php:1069
+msgid "Access removed"
+msgstr "অ্যাক্সেস সরানো হয়েছে"
+
+#: src/Admin/SettingsPage.php:1071
+msgid "Waiting to erase"
+msgstr "মুছে ফেলার অপেক্ষায়"
+
+#: src/Admin/SettingsPage.php:1073
+msgid "Erase order received"
+msgstr "মুছে ফেলার নির্দেশ পৌঁছেছে"
+
+#: src/Admin/SettingsPage.php:1075
+msgid "Erased"
+msgstr "মুছে ফেলা হয়েছে"
+
+#: src/Admin/SettingsPage.php:1077
+msgid "Active"
+msgstr "সক্রিয়"
+
+#: src/Admin/SettingsPage.php:1077
+msgid "Idle"
+msgstr "নিষ্ক্রিয়"
+
+#: src/Admin/SettingsPage.php:1092
+msgid "Remove access"
+msgstr "অ্যাক্সেস সরান"
+
+#. translators: %s: device name.
+#: src/Admin/SettingsPage.php:1094
+#, php-format
+msgid "Remove access for \"%s\"? It can no longer sync. Data already downloaded stays on the device."
+msgstr "\"%s\"-এর অ্যাক্সেস সরাবেন? এটি আর সিঙ্ক করতে পারবে না। আগে নামানো ডেটা ডিভাইসেই থেকে যাবে।"
+
+#: src/Admin/SettingsPage.php:1097
+msgid "Remove & erase"
+msgstr "সরান ও মুছুন"
+
+#. translators: %s: device name.
+#: src/Admin/SettingsPage.php:1099
+#, php-format
+msgid "Remove access for \"%s\" and erase its local data? Changes it has not uploaded yet are lost. The erase happens when the app is next opened online."
+msgstr "\"%s\"-এর অ্যাক্সেস সরিয়ে তার লোকাল ডেটা মুছবেন? যে পরিবর্তন এখনো পাঠানো হয়নি তা হারিয়ে যাবে। পরের বার অ্যাপটি অনলাইনে খুললে মোছা হবে।"
+
+#: src/Admin/SettingsPage.php:1103
+msgid "Cancel erase"
+msgstr "মুছে ফেলা বাতিল"
+
+#. translators: %s: device name.
+#: src/Admin/SettingsPage.php:1105
+#, php-format
+msgid "Keep the local data on \"%s\"? Its access stays removed."
+msgstr "\"%s\"-এর লোকাল ডেটা রেখে দেবেন? এর অ্যাক্সেস সরানোই থাকবে।"
+
+#: src/Admin/SettingsPage.php:1136
+msgid "Connected devices"
+msgstr "যুক্ত ডিভাইস"
+
+#: src/Admin/SettingsPage.php:1137
+msgid "Manage Application Passwords"
+msgstr "অ্যাপ্লিকেশন পাসওয়ার্ড পরিচালনা"
+
+#: src/Admin/SettingsPage.php:1140
+msgid "No device has connected yet."
+msgstr "এখনো কোনো ডিভাইস যুক্ত হয়নি।"
+
+#: src/Admin/SettingsPage.php:1145
+msgid "Device"
+msgstr "ডিভাইস"
+
+#: src/Admin/SettingsPage.php:1146
+#: src/Admin/SettingsPage.php:1203
+msgid "User"
+msgstr "ইউজার"
+
+#: src/Admin/SettingsPage.php:1147
+msgid "Last download"
+msgstr "শেষ ডাউনলোড"
+
+#: src/Admin/SettingsPage.php:1148
+msgid "Last upload"
+msgstr "শেষ আপলোড"
+
+#: src/Admin/SettingsPage.php:1181
+msgid "Sync history"
+msgstr "সিঙ্কের ইতিহাস"
+
+#. translators: %d: days snapshots are kept.
+#: src/Admin/SettingsPage.php:1189
+#, php-format
+msgid "Each upload from a device is one batch. \"Undo\" restores every record the batch changed, using snapshots kept for %d days."
+msgstr "কোনো ডিভাইস থেকে প্রতিটি আপলোড একটি ব্যাচ। \"Undo\" সেই ব্যাচে বদলানো সব রেকর্ড আগের অবস্থায় ফেরায়, %d দিন রাখা স্ন্যাপশট দিয়ে।"
+
+#: src/Admin/SettingsPage.php:1197
+msgid "No sync activity yet."
+msgstr "এখনো কোনো সিঙ্ক কার্যক্রম নেই।"
+
+#: src/Admin/SettingsPage.php:1202
+msgid "When"
+msgstr "কখন"
+
+#: src/Admin/SettingsPage.php:1204
+msgid "Changes"
+msgstr "পরিবর্তন"
+
+#: src/Admin/SettingsPage.php:1205
+msgid "Applied"
+msgstr "প্রয়োগ হয়েছে"
+
+#: src/Admin/SettingsPage.php:1206
+msgid "Conflicts"
+msgstr "সংঘাত"
+
+#: src/Admin/SettingsPage.php:1207
+msgid "Batch"
+msgstr "ব্যাচ"
+
+#: src/Admin/SettingsPage.php:1228
+msgid "Restore every record this batch changed?"
+msgstr "এই ব্যাচে বদলানো সব রেকর্ড আগের অবস্থায় ফেরাবেন?"
+
+#: src/Admin/SettingsPage.php:1232
+msgid "Undo"
+msgstr "Undo"
+
+#: src/Admin/SettingsPage.php:1265
+msgid "Connection"
+msgstr "সংযোগ"
+
+#: src/Admin/SettingsPage.php:1269
+msgid "Allow HTTP on local development hosts"
+msgstr "লোকাল ডেভেলপমেন্ট হোস্টে HTTP অনুমোদন"
+
+#: src/Admin/SettingsPage.php:1270
+msgid "Only for localhost, 127.0.0.1, *.local, *.test and *.localhost. Live sites always need HTTPS."
+msgstr "শুধু localhost, 127.0.0.1, *.local, *.test ও *.localhost-এর জন্য। লাইভ সাইটে সবসময় HTTPS লাগে।"
+
+#: src/Admin/SettingsPage.php:1272
+msgid "This site is not a local host — the option has no effect here."
+msgstr "এই সাইটটি লোকাল হোস্ট নয় — এখানে এই অপশনের কোনো প্রভাব নেই।"
+
+#: src/Admin/SettingsPage.php:1285
+msgid "Safety & storage"
+msgstr "নিরাপত্তা ও সংরক্ষণ"
+
+#: src/Admin/SettingsPage.php:1289
+msgid "Keep undo snapshots for"
+msgstr "Undo স্ন্যাপশট রাখুন"
+
+#: src/Admin/SettingsPage.php:1290
+msgid "How long a sync batch can be undone. Older snapshots are removed daily."
+msgstr "কতদিন পর্যন্ত একটি সিঙ্ক ব্যাচ Undo করা যাবে। পুরোনো স্ন্যাপশট প্রতিদিন সরানো হয়।"
+
+#: src/Admin/SettingsPage.php:1294
+msgid "days"
+msgstr "দিন"
+
+#: src/Admin/SettingsPage.php:1299
+msgid "Delete data on uninstall"
+msgstr "আনইনস্টলে ডেটা মুছুন"
+
+#: src/Admin/SettingsPage.php:1300
+msgid "Removes all Pressdock tables and settings when the plugin is deleted. Your plugin data itself is never touched."
+msgstr "প্লাগিন মুছলে Pressdock-এর সব টেবিল ও সেটিংস সরিয়ে দেয়। আপনার প্লাগিনের ডেটা কখনো ছোঁয়া হয় না।"
+
+#: src/Admin/SettingsPage.php:1308
+msgid "Save settings"
+msgstr "সেটিংস সংরক্ষণ করুন"
+
+#: src/Rest/Controller.php:175
+msgid "Pressdock requires HTTPS."
+msgstr "Pressdock-এর জন্য HTTPS প্রয়োজন।"
+
+#: src/Rest/Controller.php:178
+msgid "Authentication is required. Use an Application Password."
+msgstr "লগইন প্রয়োজন। একটি অ্যাপ্লিকেশন পাসওয়ার্ড ব্যবহার করুন।"
+
+#: src/Rest/Controller.php:194
+msgid "Administrators only."
+msgstr "শুধু অ্যাডমিনিস্ট্রেটরদের জন্য।"
+
+#: src/Rest/Controller.php:210
+msgid "You are not allowed to upload files."
+msgstr "আপনার ফাইল আপলোডের অনুমতি নেই।"
+
+#: src/Rest/Controller.php:304
+msgid "Unknown or disabled entity."
+msgstr "অজানা বা বন্ধ ডেটার ধরন।"
+
+#: src/Rest/Controller.php:307
+msgid "You are not allowed to read this entity."
+msgstr "এই ডেটার ধরন পড়ার অনুমতি আপনার নেই।"
+
+#: src/Rest/Controller.php:416
+msgid "batch_id must be 8-36 characters of letters, digits and dashes."
+msgstr "batch_id হতে হবে অক্ষর, অঙ্ক ও ড্যাশ দিয়ে ৮–৩৬ অক্ষরের।"
+
+#: src/Rest/Controller.php:419
+msgid "ops must be a non-empty array."
+msgstr "ops একটি খালি নয় এমন array হতে হবে।"
+
+#: src/Rest/Controller.php:422
+msgid "A batch may hold at most 100 operations."
+msgstr "একটি ব্যাচে সর্বোচ্চ ১০০টি অপারেশন থাকতে পারে।"
+
+#: src/Rest/Controller.php:448
+msgid "batch_id is required."
+msgstr "batch_id প্রয়োজন।"
+
+#: src/Rest/Controller.php:452
+msgid "No snapshots found for this batch. It may have been undone or pruned."
+msgstr "এই ব্যাচের কোনো স্ন্যাপশট পাওয়া যায়নি। হয়তো এটি আগেই Undo করা হয়েছে বা মুছে গেছে।"
+
+#: src/Rest/Controller.php:469
+msgid "Attachment not found."
+msgstr "অ্যাটাচমেন্ট পাওয়া যায়নি।"
+
+#: src/Rest/Controller.php:472
+msgid "You are not allowed to read this attachment."
+msgstr "এই অ্যাটাচমেন্ট দেখার অনুমতি আপনার নেই।"
+
+#: src/Rest/Controller.php:485
+msgid "Send the file as multipart field \"file\"."
+msgstr "ফাইলটি multipart ফিল্ড \"file\" হিসেবে পাঠান।"

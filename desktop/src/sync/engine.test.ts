@@ -253,6 +253,35 @@ describe('sync engine', () => {
     void engine;
   });
 
+  it('asks for the next pull page while saving the current one, and stops after the last', async () => {
+    const { repo, server } = await setup();
+    for (let i = 0; i < 25; i++) server.seed('pkg', { name: 'P' + i });
+    const log: string[] = [];
+    const api = {
+      handshake: () => server.handshake().then((h) => ({ ...h, limits: { ...h.limits, pull_max: 10 } })),
+      push: server.push.bind(server),
+      pull: (entity: string, since: number, limit: number) => {
+        if (entity === 'pkg') log.push(`fetch ${since}`);
+        return server.pull(entity, since, limit);
+      },
+      undo: server.undo.bind(server),
+    };
+    const runTx = repo.runTx.bind(repo);
+    repo.runTx = async (stmts) => {
+      if (stmts.some((s) => s.sql.startsWith('UPDATE entities SET cursor') && s.params?.[1] === 'pkg')) log.push('save');
+      return runTx(stmts);
+    };
+    const eng = new SyncEngine({ siteId: 'x' + Math.random(), repo, api, sleep: async () => {}, maxRetries: 0 });
+    await eng.run({ confirm: async () => true });
+    expect((await repo.listRecords('pkg')).length).toBe(25);
+    // three pages; each next fetch goes out before the previous page is saved; nothing after the last page
+    expect(log.filter((l) => l.startsWith('fetch'))).toHaveLength(3);
+    expect(log[0]).toBe('fetch 0');
+    expect(log[1]).toMatch(/^fetch [1-9]/);
+    expect(log[2]).toBe('save');
+    expect(log.at(-1)).toBe('save');
+  });
+
   it('safety preview: cancelled confirm leaves everything untouched; auto mode never pushes deletes', async () => {
     const { repo, server, engine, sync } = await setup();
     const a = server.seed('pkg', { name: 'A' });

@@ -10,6 +10,8 @@ Namespace: `pressdock/v1` · API version: `1.0` · Base URL: `https://<site>/wp-
 
 **Content type.** Requests with a body are JSON (`Content-Type: application/json`). Exception: `POST /media` is `multipart/form-data`.
 
+**Compression.** `GET` responses larger than 2 KB are sent gzip-compressed (`Content-Encoding: gzip`) when the request says `Accept-Encoding: gzip` and the web server does not compress them already. A first pull is mostly JSON text, so this shrinks it about ten times. Turn it off with `add_filter( 'pressdock_gzip_responses', '__return_false' )`.
+
 **Time.** Server timestamps are ISO-8601 UTC (`2026-11-22T10:15:00Z`). Datetime fields in record data are exchanged as `Y-m-d H:i:s` in **GMT**; ISO-8601 with an offset is accepted on input and converted.
 
 **Identity.** Every record has three identifiers:
@@ -185,7 +187,7 @@ Behaviour:
 * Several changes to one record inside a page are collapsed to its **latest** state. `revision` and `data` always describe the current server state.
 * A **tombstone** has `deleted: true` and `data: null`. Trashing a post is a tombstone; restoring it from trash returns it as an upsert again.
 * `source` is `admin` (WordPress admin edit), `sync` (applied through `/push`) or `other` (code, cron, REST, baseline). The client can ignore items it just pushed by comparing `uuid` + `revision`.
-* **Baseline.** Records that existed before the plugin was installed have no change row. The first pull for an entity walks them in resumable chunks. While that is unfinished, `baseline_pending` is `true` and `has_more` stays `true` even if `items` is empty; keep pulling.
+* **Baseline.** Records that existed before the plugin was installed have no change row. The first pull for an entity walks them in resumable chunks. Each chunk of 200 is written in one database transaction; a site with 100,000 posts needs a few minutes once. While that is unfinished, `baseline_pending` is `true` and `has_more` stays `true` even if `items` is empty; keep pulling.
 * Errors: `404 pdock_unknown_entity`, `403 pdock_forbidden` (no read capability for a requested entity). Without `entity`, entities the user cannot read are silently skipped. Individual records the user may not read (per-object capability) are skipped but the cursor still advances.
 
 ---
@@ -396,6 +398,7 @@ Step-by-step guide with examples: [adapter-guide.md](adapter-guide.md).
 | `Pressdock\Context::is_syncing()` | true while a sync op is being applied |
 | `do_action( 'pdock_sync_started' )` / `'pdock_sync_finished'` | wrap a sync operation |
 | `do_action( 'pdock_tracked', $entity, $id, $action, $revision, $source )` | after each change-log row |
+| `apply_filters( 'pressdock_gzip_responses', true, WP_REST_Request $request )` | return `false` to never gzip the API's own responses |
 | `Pressdock\Contracts\RestorableAdapter` | optional: restore deleted records in place on undo |
 | Optional adapter methods (detected with `method_exists`) | `can( $action )` own permission model, replaces the capability check · `normalize( array $data, $id )` canonicalize raw input before validation · `preferred_uuid( $id )` reuse a uuid the record already has · `register_hooks()` called at `init` 99 to hook the owning plugin · `refresh()` called before each `GET /pull` so a plugin that fires no hooks can report outside changes through `Tracker::touch()` |
 | `Pressdock\Context::current_uuid()` | uuid of the record being created, valid while that op is validated and created |
