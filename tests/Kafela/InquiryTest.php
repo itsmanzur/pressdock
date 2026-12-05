@@ -296,6 +296,42 @@ class Pdock_Kafela_Inquiry_Test extends Pdock_Kafela_Test_Case {
 	}
 
 	/**
+	 * Kafela's bulk delete is tracked only for a request with a valid nonce from a user who may edit inquiries.
+	 */
+	public function test_bulk_delete_needs_nonce_and_permission() {
+		remove_action( 'admin_post_pothik_bulk_inquiries', array( Pothik\InquiryRepository::class, 'handle_bulk' ) ); // It redirects and exits.
+		$uuids = array();
+		for ( $i = 0; $i < 3; $i++ ) {
+			$uuids[] = Pothik\InquiryRepository::insert( array_merge( $this->inquiry_data(), array( 'uuid' => $this->uuid() ) ) );
+		}
+		$this->pull_entity( 'kafela_inquiry' );
+
+		$bulk_delete = function ( $uuid, $nonce ) {
+			$cursor = Pressdock\Store\Changes::max_id();
+			$_POST  = array(
+				'op'       => 'delete',
+				'ids'      => array( $uuid ),
+				'_wpnonce' => $nonce,
+			);
+			do_action( 'admin_post_pothik_bulk_inquiries' );
+			Pothik\InquiryRepository::delete_by_id( $uuid, false );
+			do_action( 'pothik_inquiries_bulk', 'delete', 1 );
+			$_POST = array();
+			wp_set_current_user( $this->admin_id ); // The app pulls as an administrator.
+			return $this->pull( $cursor, array( 'entity' => 'kafela_inquiry' ) )['items'];
+		};
+
+		$this->assertSame( array(), $bulk_delete( $uuids[0], 'not-a-nonce' ) );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
+		$this->assertSame( array(), $bulk_delete( $uuids[1], wp_create_nonce( 'pothik_bulk_inquiries' ) ) );
+
+		$items = $bulk_delete( $uuids[2], wp_create_nonce( 'pothik_bulk_inquiries' ) );
+		$this->assertCount( 1, $items );
+		$this->assertTrue( $items[0]['deleted'] );
+	}
+
+	/**
 	 * Undo of a delete brings the row back with the same id and uuid.
 	 */
 	public function test_undo_delete_restores_row() {

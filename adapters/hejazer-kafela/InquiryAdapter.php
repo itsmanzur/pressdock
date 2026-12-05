@@ -519,11 +519,15 @@ final class InquiryAdapter extends AbstractTableAdapter implements RestorableAda
 		add_action(
 			'admin_post_pothik_bulk_inquiries',
 			function () use ( $by_id ) {
-				// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-				$posted     = isset( $_POST['ids'] ) ? (array) wp_unslash( $_POST['ids'] ) : array();
+				// Same checks as Kafela's own handler; a request it would refuse is not read at all.
+				$nonce = isset( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
+				if ( ! wp_verify_nonce( $nonce, 'pothik_bulk_inquiries' ) || ! $this->can( 'update' ) ) {
+					return;
+				}
+				$posted     = isset( $_POST['ids'] ) ? array_map( 'sanitize_key', (array) wp_unslash( $_POST['ids'] ) ) : array();
 				$this->bulk = array(
-					'op'  => isset( $_POST['op'] ) ? sanitize_key( wp_unslash( (string) $_POST['op'] ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification.Missing
-					'ids' => array_values( array_filter( array_map( $by_id, array_map( 'sanitize_key', $posted ) ) ) ),
+					'op'  => isset( $_POST['op'] ) ? sanitize_key( wp_unslash( $_POST['op'] ) ) : '',
+					'ids' => array_values( array_filter( array_map( $by_id, $posted ) ) ),
 				);
 			},
 			1
