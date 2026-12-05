@@ -315,6 +315,7 @@ function DataGridInner({ entity, rows, names, selected, onSelect, onOpen, onInli
               <div
                 key={row.id}
                 data-index={vi.index}
+                data-testid="grid-row"
                 className={`group absolute top-0 left-0 w-full border-b border-line text-sm ${isSel ? 'bg-accent-soft' : 'bg-surface hover:bg-canvas'} ${deleted ? 'text-faint' : ''}`}
                 style={{ height: ROW_H, transform: `translateY(${vi.start}px)`, display: 'grid', gridTemplateColumns: gridTemplate }}
               >

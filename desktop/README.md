@@ -38,6 +38,23 @@ npm run tauri build    # installers (msi/nsis, dmg, deb/AppImage) in src-tauri/t
 cd src-tauri; cargo check
 ```
 
+### End-to-end tests
+
+`e2e/` drives the web build (`vite build --mode web`, CSP included) in Chromium against a real WordPress that runs
+this checkout's plugin: connect, pull, edit, create, a conflict, undo, and typing in a form while a sync finishes.
+CI runs them in `.github/workflows/e2e.yml`.
+
+```bash
+bash e2e/site/setup.sh     # fresh WordPress + database, writes e2e/.site.json (needs php, MySQL, WP-CLI)
+npx playwright install chromium
+npm run e2e                # starts the web build on :4173 and PHP's server on :8098
+```
+
+The checkout folder must be named `pressdock`: the test site loads plugins from its parent folder. Settings are
+environment variables, listed at the top of `e2e/site/setup.sh` (`E2E_DB_HOST`, `E2E_WP_PATH`, …; set the same
+`E2E_WP_PATH` for `npm run e2e`). On Windows, where WP-CLI cannot unpack WordPress, set `E2E_WP_CORE` to an
+existing WordPress folder to copy, and `WP_CLI="php path/to/wp-cli.phar"`.
+
 ### Connect to a test WordPress
 
 1. Install and activate the Pressdock Connector (and, for the bundled adapters, Hejazer Kafela).

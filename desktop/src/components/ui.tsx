@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { X, type LucideIcon } from 'lucide-react';
 import type { RecordStatus } from '../schema/types';
@@ -63,9 +63,11 @@ export function FieldWrap({
   hint?: string;
   children: ReactNode;
 }) {
+  const id = useId();
+  // The label is not tied to one control (some fields have several), so the wrapper is a named group.
   return (
-    <div className="min-w-0">
-      <label className="label">
+    <div className="min-w-0" role="group" aria-labelledby={id}>
+      <label className="label" id={id}>
         {label}
         {required && <span className="ml-0.5 text-red-600 dark:text-red-400">*</span>}
         {hint && <span className="ml-1.5 text-xs font-normal text-faint">{hint}</span>}

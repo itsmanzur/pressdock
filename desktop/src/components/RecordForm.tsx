@@ -42,7 +42,13 @@ export default function RecordForm({ entityKey, uuid }: { entityKey: string; uui
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
 
+  // Load once per record. Every sync refreshes the schemas and hands out new entity objects; depending on those
+  // would reload the record and silently throw away what the user is typing.
+  const entityRef = useRef(entity);
+  entityRef.current = entity;
+  const hasEntity = !!entity;
   useEffect(() => {
+    const entity = entityRef.current;
     if (!repo || !entity) return;
     let alive = true;
     void (async () => {
@@ -61,7 +67,7 @@ export default function RecordForm({ entityKey, uuid }: { entityKey: string; uui
     return () => {
       alive = false;
     };
-  }, [repo, entity, uuid]);
+  }, [repo, hasEntity, uuid]);
 
   const isNew = !uuid;
   const readOnlyAll = !!rec && (rec.status === 'deleted' || (entity ? !entity.actions.update : false));

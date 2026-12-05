@@ -6,3 +6,7 @@ src-tauri/gen/
 .env
 *.key
 dist-pages/
+dist-e2e/
+e2e/.site.json
+test-results/
+playwright-report/

@@ -5,6 +5,8 @@
 	<exclude-pattern>*/vendor/*</exclude-pattern>
 	<exclude-pattern>*/node_modules/*</exclude-pattern>
 	<exclude-pattern>*/tests/*</exclude-pattern>
+	<!-- The app and its test tools are not part of the plugin. -->
+	<exclude-pattern>*/desktop/*</exclude-pattern>
 	<arg name="extensions" value="php"/>
 	<arg value="ps"/>
 	<config name="minimum_supported_wp_version" value="6.0"/>
